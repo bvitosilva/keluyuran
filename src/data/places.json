@@ -1,0 +1,18 @@
+[
+  { "id": "yj_000001", "name": "Warung Contoh Sapo Tahu", "category": "makan-minum", "area": "Maggiore", "section": "Maggiore Vibes", "block": "AC", "unit": "3", "building": "maggiore-ac-3",
+    "hours": { "default": "10:00-21:00" }, "price_tier": 2, "menu": [ { "item": "Sapo tahu", "price": 32000 }, { "item": "Nasi goreng", "price": 28000 } ],
+    "summary": "Data contoh. Diganti dengan data asli dari spreadsheet.", "contact": { "whatsapp": "", "instagram": "" }, "links": { "google_maps": "https://www.google.com/maps/search/?api=1&query=Maggiore+Gading+Serpong" }, "tags": ["sapo tahu","nasi goreng"] },
+  { "id": "yj_000002", "name": "Kopi Contoh Milano", "category": "cafe", "area": "Maggiore", "section": "Maggiore Vibes", "block": "AC", "unit": "7", "building": "maggiore-ac-7",
+    "hours": { "default": "08:00-23:00" }, "price_tier": 2, "menu": [ { "item": "Kopi susu", "price": 22000 }, { "item": "Croissant", "price": 25000 } ],
+    "summary": "Data contoh untuk tampilan kartu tempat.", "contact": {}, "links": { "google_maps": "https://www.google.com/maps/search/?api=1&query=Maggiore+Gading+Serpong" }, "tags": ["kopi","wifi"] },
+  { "id": "yj_000003", "name": "Toko Contoh Alat Tulis", "category": "toko-jasa", "area": "Maggiore", "section": "Maggiore Vibes", "block": "AC", "unit": "12", "building": "maggiore-ac-12",
+    "hours": { "default": "09:00-19:00", "0": "" }, "price_tier": 1, "menu": [], "summary": "Data contoh.", "contact": {}, "links": {}, "tags": ["alat tulis","fotokopi"] },
+  { "id": "yj_000004", "name": "Salon Contoh Cantik", "category": "perawatan-diri", "area": "Maggiore", "section": "Maggiore Vibes", "block": "AC", "unit": "18", "building": "maggiore-ac-18",
+    "hours": { "default": "10:00-20:00" }, "price_tier": 3, "menu": [ { "item": "Potong rambut", "price": 60000 } ], "summary": "Data contoh.", "contact": {}, "links": {}, "tags": ["salon","potong rambut"] },
+  { "id": "yj_000005", "name": "Ayam Bakar Contoh Aniva", "category": "makan-minum", "area": "Aniva Junction", "section": "Aniva Junction", "block": "A", "unit": "2", "building": "aniva-a-2",
+    "hours": { "default": "11:00-22:00" }, "price_tier": 2, "menu": [ { "item": "Ayam bakar", "price": 35000 } ], "summary": "Data contoh.", "contact": {}, "links": {}, "tags": ["ayam bakar"] },
+  { "id": "yj_000006", "name": "Minimarket Contoh Aniva", "category": "belanja", "area": "Aniva Junction", "section": "Aniva Junction", "block": "A", "unit": "5", "building": "aniva-a-5",
+    "hours": { "default": "00:00-23:59" }, "price_tier": 1, "menu": [], "summary": "Data contoh.", "contact": {}, "links": {}, "tags": ["24 jam"] },
+  { "id": "yj_000007", "name": "Bengkel Contoh Aniva", "category": "toko-jasa", "area": "Aniva Junction", "section": "Aniva Junction", "block": "B", "unit": "3", "building": "aniva-b-3",
+    "hours": { "default": "08:00-17:00" }, "price_tier": 2, "menu": [], "summary": "Data contoh.", "contact": {}, "links": {}, "tags": ["bengkel","ganti oli"] }
+]

@@ -1,0 +1,34 @@
+/* ===== THEME (placeholder) — the owner replaces this file. All screens read only these variables. ===== */
+@font-face { font-family: 'Open Sans'; font-weight: 400; src: url('./fonts/open-sans-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Open Sans'; font-weight: 600; src: url('./fonts/open-sans-latin-600-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Open Sans'; font-weight: 700; src: url('./fonts/open-sans-latin-700-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Open Sans'; font-weight: 800; src: url('./fonts/open-sans-latin-800-normal.woff2') format('woff2'); font-display: swap; }
+
+:root {
+  --font: 'Open Sans', system-ui, sans-serif;
+  --c-bg: #dfe4e6;          /* wallpaper / land */
+  --c-surface: #eef1f2;     /* cards */
+  --c-surface-2: #cfd6d9;
+  --c-text: #1b2124;
+  --c-muted: #5c676c;
+  --c-line: #aab3b7;
+  --c-accent: #d3202a;      /* selected-place red */
+  --c-label-bg: #0c0e0f;    /* black label boxes */
+  --c-label-text: #ffffff;
+  --radius: 2px;
+  --radius-btn: 2px;
+  --btn-h: 48px;
+  --btn-big-h: 60px;
+  --space: 16px;
+  --nav-h: 58px;
+  --wallpaper: linear-gradient(180deg, #e8ecee 0%, #cdd4d7 100%);
+  /* map colors (read by src/map/mapTheme.ts) */
+  --m-day-bg: #dfe4e6;
+  --m-night-bg: #1b2124;
+  --m-day-bld: #d3d9dc;
+  --m-night-bld: #596267;
+  --m-road-day: #f4f6f7;
+  --m-road-night: #2a3236;
+  --m-park-day: #d3dadc;
+  --m-park-night: #232b2f;
+}

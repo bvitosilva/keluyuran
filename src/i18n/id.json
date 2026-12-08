@@ -1,0 +1,48 @@
+{
+  "app": { "name": "Keluyuran", "tagline": "Yuk Jalan!" },
+  "nav": { "pustaka": "Pustaka", "peta": "Peta", "pengaturan": "Pengaturan" },
+  "onboarding": {
+    "slides": [
+      { "t": "Destinasi favoritmu, semua di satu tempat.", "d": "Makan, ngopi, belanja, sampai cari bengkel di Gading Serpong & BSD." },
+      { "t": "Simpan tempat, lihat di peta. Gas sekarang atau nanti.", "d": "Tandai favoritmu dan tambahin tempatmu sendiri. Semua tersimpan di HP kamu." },
+      { "t": "Cari tempat asik lainnya.", "d": "Ketik nama tempat, menu, atau tag. Lagi pengen ayam bakar? Cari aja." }
+    ],
+    "go": "Yuk Jalan!", "small": "Tanpa daftar, tanpa ribet."
+  },
+  "cat": {
+    "makan-minum": "Makan & Minum", "cafe": "Cafe", "belanja": "Belanja",
+    "perawatan-diri": "Perawatan Diri", "toko-jasa": "Toko & Jasa"
+  },
+  "map": { "center": "Pusat ke lokasiku", "suggest": "Usulkan Tempat", "locDenied": "Lokasi tidak bisa dibaca. Cek izin lokasi di HP kamu.", "locOut": "Kamu di luar area peta.", "sunNow": "SINAR MATAHARI", "close": "Tutup" },
+  "lib": { "title": "Pustaka", "search": "Cari nama, menu, atau tag…", "all": "Semua", "empty": "Belum ada tempat yang cocok.", "mine": "Tempatku", "favs": "Favorit", "count": "tempat" },
+  "place": {
+    "open": "BUKA", "closed": "TUTUP", "hours": "Jam buka", "price": "Kisaran harga", "menu": "Menu", "contact": "Kontak",
+    "links": "Tautan", "maps": "Buka di Google Maps", "showOnMap": "Lihat di Peta", "fav": "Favorit", "unfav": "Hapus favorit",
+    "sendTeam": "Kirim ke Tim", "area": "Area", "unit": "Blok {block} No. {unit}", "placeholder": "DATA CONTOH", "days": ["Min","Sen","Sel","Rab","Kam","Jum","Sab"], "closedDay": "Tutup", "allDays": "Semua hari"
+  },
+  "settings": {
+    "title": "Pengaturan", "profile": "Profil lokal", "username": "Nama panggilan", "usernameHint": "Opsional. Hanya tersimpan di HP ini.", "save": "Simpan",
+    "mine": "Tempatku", "mineAdd": "Tambah tempat di pusat peta", "mineEmpty": "Belum ada tempat. Geser peta ke lokasimu, lalu tambah.",
+    "data": "Kelola Data", "export": "Ekspor data", "import": "Impor data", "imported": "Data berhasil diimpor.", "importFail": "File tidak valid.",
+    "faq": "FAQ", "contact": "Hubungi Kami", "legal": "Legal", "about": "Tentang", "webNote": "Versi web bersifat baca-saja. Profil, favorit, dan Tempatku ada di aplikasi Android."
+  },
+  "faq": [
+    { "q": "Apa itu Keluyuran?", "a": "Pustaka tempat di Gading Serpong dan BSD: makan, ngopi, belanja, perawatan diri, dan toko & jasa. Tanpa iklan, tanpa pelacakan." },
+    { "q": "Apakah aku harus daftar?", "a": "Tidak. Tanpa akun. Di aplikasi Android kamu bisa membuat profil lokal yang hanya ada di HP-mu." },
+    { "q": "Dari mana data tempatnya?", "a": "Dikurasi dan diverifikasi sendiri oleh tim. Tidak menyalin rating atau ulasan dari tempat lain." },
+    { "q": "Tempat favoritku belum ada.", "a": "Tekan 'Usulkan Tempat' di peta. Tim akan memeriksanya sebelum ditambahkan." }
+  ],
+  "legal": {
+    "items": [
+      { "t": "Pemberitahuan Hukum", "d": "TEKS CONTOH. Teks resmi akan ditambahkan sebelum peluncuran publik." },
+      { "t": "Syarat & Ketentuan", "d": "TEKS CONTOH. Teks resmi akan ditambahkan sebelum peluncuran publik." },
+      { "t": "Kebijakan Privasi", "d": "TEKS CONTOH. Aplikasi ini tidak melacak penggunanya. Lokasi hanya dibaca di perangkat setelah kamu menekan tombol lokasi. Teks resmi menyusul." }
+    ]
+  },
+  "suggest": {
+    "title": "Usulkan Tempat", "sendTitle": "Kirim ke Tim", "contactTitle": "Hubungi Kami",
+    "name": "Nama tempat", "cat": "Kategori", "addr": "Alamat / patokan", "notes": "Catatan", "anon": "Namamu (opsional, boleh anonim)",
+    "check": "Cek manusia cepat: berapa {a} + {b}?", "checkBad": "Jawabannya belum tepat. Coba lagi.", "next": "Lanjut", "openMail": "Buka aplikasi email", "copy": "Salin alamat email", "copied": "Tersalin.",
+    "revealed": "Cek berhasil. Alamat email tim:", "hint": "Tidak ada yang dikirim otomatis. Kamu yang menekan kirim di aplikasi emailmu.", "cancel": "Batal", "subject": "Usulan tempat: {name}", "msg": "Pesan", "subjectContact": "Halo Keluyuran"
+  }
+}

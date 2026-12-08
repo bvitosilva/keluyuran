@@ -1,0 +1,38 @@
+{
+  "name": "keluyuran",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "android:sync": "npm run build && cap sync android"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bvitosilva/keluyuran.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/bvitosilva/keluyuran/issues"
+  },
+  "homepage": "https://github.com/bvitosilva/keluyuran#readme",
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^8.6.3",
+    "@capacitor/core": "^9.1.1",
+    "@fontsource/open-sans": "^5.3.1",
+    "maplibre-gl": "^6.21.0",
+    "suncalc": "^2.1.4"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.16",
+    "@types/suncalc": "^1.9.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}
