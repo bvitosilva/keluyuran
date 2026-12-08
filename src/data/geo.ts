@@ -111,6 +111,54 @@ const junRoads: Feature<LineString>[] = [
   road(JUN, [[-10, -13], [140, -13]], 'Jl. Dalam Selatan', 17),
 ];
 
+// ---- Maggiore Signature West (from the developer's site plan). Local metres from the plan: x east, y north, y=0 = front edge of Blok ZB. ----
+// Origin is a GUESS (no coordinates in the brochure). Unit numbers/sizes follow the plan; the curved Blok ZA is approximated by 4 straight segments.
+const SIG: Origin = { lng: 106.6266, lat: -6.2598 };
+const pxm = (px: number, py: number): [number, number] => [(px - 330) / 5.85, -(py - 245) / 5.85];
+function slant(prefix: string, nums: string[], px: number, py: number, deg: number, w: number, depth: number, h: [number, number]): Feature<Polygon>[] {
+  // units run west-north-west from the first unit's label point; the row's front faces north-east.
+  const a = (deg * Math.PI) / 180, d: [number, number] = [-Math.cos(a), Math.sin(a)], n: [number, number] = [Math.sin(a), Math.cos(a)];
+  const [x0, y0] = pxm(px, py);
+  return nums.map((num, i) => {
+    const cx = x0 + d[0] * w * i + n[0] * 2.5, cy = y0 + d[1] * w * i + n[1] * 2.5; // front-edge centre
+    const pt = (sd: number, sn: number): [number, number] => [cx + d[0] * sd + n[0] * sn, cy + d[1] * sd + n[1] * sn];
+    const c = [pt(-w / 2, 0), pt(w / 2, 0), pt(w / 2, -depth), pt(-w / 2, -depth), pt(-w / 2, 0)].map(([x, y]) => [SIG.lng + x * mLng(SIG.lat), SIG.lat + y * M_LAT]);
+    return { type: 'Feature', properties: { id: `${prefix}-${num}`, unit: num, height: Math.round(h[0] + hash(prefix + num) * (h[1] - h[0])), kind: 'poi' }, geometry: { type: 'Polygon', coordinates: [c] } } as Feature<Polygon>;
+  });
+}
+const poly = (id: string, pts: [number, number][], h: number): Feature<Polygon> => {
+  const ring = pts.map(([px, py]) => { const [x, y] = pxm(px, py); return [SIG.lng + x * mLng(SIG.lat), SIG.lat + y * M_LAT]; });
+  return { type: 'Feature', properties: { id, unit: id, height: h, kind: 'poi' }, geometry: { type: 'Polygon', coordinates: [[...ring, ring[0]]] } };
+};
+const sigPre = 'signature-zb';
+const zbNums = ['51', '50', '39', '38', '37', '36', '35', '33', '32', '31', '30', '29', '28', '27', '26', '25', '23', '22', '21', '20', '19', '18', '17', '16', '15', '12', '11', '10', '9', '8'];
+let zx = 0.9;
+const zb: Feature<Polygon>[] = [...zbNums.map((n) => [n, 4.5] as [string, number]), ['7', 5], ['6', 5], ['5', 5]].map(([n, w]) => {
+  const f = box(SIG, `${sigPre}-${n}`, n as string, zx, 0, w as number, 16, 10, 16); zx += w as number; return f;
+});
+const zbEnd: Feature<Polygon>[] = [['1', 5.5], ['2', 5.5], ['3', 6]].map(([n, w], i, arr) => {
+  const yTop = 17.5 - arr.slice(0, i).reduce((t, a) => t + (a[1] as number), 0);
+  return box(SIG, `${sigPre}-${n}`, n as string, 150, yTop - (w as number), 17, w as number, 10, 16);
+});
+const za: Feature<Polygon>[] = [
+  ...slant('signature-za', ['5', '6', '7'], 1160, 900, 18.7, 4.5, 16, [10, 16]),
+  ...slant('signature-za', ['8', '9', '10', '11', '12', '15', '16', '17', '18', '19', '20', '21'], 1075, 863, 18.7, 4.5, 16, [10, 16]),
+  ...slant('signature-za', ['22', '23', '25', '26', '27', '28', '29', '30', '31', '32', '33'], 770, 757, 28.5, 4.5, 16, [10, 16]),
+  ...slant('signature-za', ['35', '36', '37', '38', '39', '50', '51', '52', '53', '55', '56'], 510, 590, 35.5, 4.5, 16, [10, 16]),
+  ...slant('signature-za', ['57', '58', '59', '60', '61'], 287, 421, 59, 4.5, 16, [10, 16]),
+];
+const signature: Feature<Polygon>[] = [
+  ...zb, ...zbEnd, ...za,
+  poly('signature-anchor-1', [[565, 440], [1330, 350], [1315, 540], [745, 580]], 9),
+  poly('signature-anchor-2', [[945, 645], [1330, 620], [1285, 835], [1175, 760]], 9),
+];
+const sigRoads: Feature<LineString>[] = [
+  road(SIG, [[191, -300], [191, 140]], 'Jl. Raya Serpong', 28),
+  road(SIG, [[-60, -140], [260, -140]], 'Jl. Maggiore Grande', 20),
+  ...[[[-60, -50], [40, -135], [150, -190]]].map((pts) => road(SIG, pts as [number, number][], 'Jl. Jenderal Soedirman', 36)),
+  road(SIG, [[-6, 22], [191, 22]], 'Jl. Dalam ZB', 10),
+];
+
 // ---- Scenery: non-POI buildings so the map reads like a city ----
 function scenery(): Feature<Polygon>[] {
   const out: Feature<Polygon>[] = [];
@@ -127,13 +175,14 @@ function scenery(): Feature<Polygon>[] {
 
 export const buildings: FeatureCollection<Polygon> = {
   type: 'FeatureCollection',
-  features: [...junction, ...magRow, ...aniA, ...aniB, ...scenery()],
+  features: [...junction, ...signature, ...magRow, ...aniA, ...aniB, ...scenery()],
 };
 
 export const roads: FeatureCollection<LineString> = {
   type: 'FeatureCollection',
   features: [
     ...junRoads,
+    ...sigRoads,
     road(MAG, [[-260, -13], [140, -13]], 'Jl. Milano Raya', 16),
     road(MAG, [[18, -300], [18, 320]], 'Boulevard Gading Serpong', 30),
     road(MAG, [[-260, 40], [140, 40]], 'Jl. Contoh Utara', 10),

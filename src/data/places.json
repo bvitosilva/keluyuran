@@ -270,5 +270,26 @@
   "tags": [
    "fashion"
   ]
+ },
+ {
+  "id": "yj_000012",
+  "name": "Resto Contoh Signature",
+  "category": "makan-minum",
+  "area": "Maggiore",
+  "section": "Maggiore Signature West",
+  "block": "ZB",
+  "unit": "20",
+  "building": "signature-zb-20",
+  "hours": {
+   "default": "10:00-22:00"
+  },
+  "price_tier": 2,
+  "menu": [],
+  "summary": "Data contoh.",
+  "contact": {},
+  "links": {},
+  "tags": [
+   "resto"
+  ]
  }
 ]
