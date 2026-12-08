@@ -100,7 +100,7 @@ function openPlace(id: string, fly = true) {
   if (fly) mapApi.select(pinOf(p));
   const days = L.place.days as string[];
   const hrs = [1, 2, 3, 4, 5, 6, 0].map((d) => `${days[d]} ${hoursFor(p.hours as any, d) || t('place.closedDay')}`).join('<br>');
-  const open = p.mine ? null : isOpen(p.hours as any);
+  const open = p.mine || !Object.keys(p.hours).length ? null : isOpen(p.hours as any); // no hours entered yet -> no BUKA/TUTUP badge
   const unit = p.block ? t('place.unit', { block: p.block, unit: p.unit }) + (p.section ? ' · ' + p.section : '') : '';
   const row = (k: string, v: string) => (v ? `<div class="row"><div class="k">${k}</div><div>${v}</div></div>` : '');
   sheet.innerHTML = `
@@ -109,7 +109,7 @@ function openPlace(id: string, fly = true) {
     <div class="thumb">FOTO CONTOH</div>
     ${p.summary ? `<p style="margin:0;font-size:14px;color:var(--c-muted)">${esc(p.summary)}</p>` : ''}
     <div class="facts">
-      ${p.mine ? '' : row(t('place.hours'), `${days[jakartaNow().day]} ${hoursFor(p.hours as any, jakartaNow().day) || t('place.closedDay')}<details style="border:0;padding:0;margin:4px 0 0;background:none"><summary style="font-size:12px;font-weight:600">${t('place.allDays')}</summary>${hrs}</details>`)}
+      ${p.mine || !Object.keys(p.hours).length ? '' : row(t('place.hours'), `${days[jakartaNow().day]} ${hoursFor(p.hours as any, jakartaNow().day) || t('place.closedDay')}<details style="border:0;padding:0;margin:4px 0 0;background:none"><summary style="font-size:12px;font-weight:600">${t('place.allDays')}</summary>${hrs}</details>`)}
       ${p.price_tier ? row(t('place.price'), '●'.repeat(p.price_tier) + '○'.repeat(3 - p.price_tier)) : ''}
       ${p.menu?.length ? row(t('place.menu'), p.menu.map((m) => `${esc(m.item)} · ${rp(m.price)}`).join('<br>')) : ''}
       ${p.tags?.length ? row('Tag', p.tags.map(esc).join(', ')) : ''}
