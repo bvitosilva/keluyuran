@@ -1,11 +1,14 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import area from '../data/area.json';
 import { Protocol } from 'pmtiles';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
 maplibregl.addProtocol('pmtiles', new Protocol().tile);
 const WAY0 = 2 ** 45; // Protomaps feature id of a building = 2^45 + OSM way id
-const AREA = [106.6, -6.31, 106.665, -6.235]; // must match the 'Ambil peta' workflow bbox (west, south, east, north)
+// Light mode for weak phones: `?ringan=1`, or automatically on devices reporting <= 2 GB RAM. No 3D buildings when zoomed out, 1x pixel ratio.
+const LITE = new URLSearchParams(location.search).get('ringan') === '1' || ((navigator as any).deviceMemory ?? 8) <= 2;
+const AREA = [area.west, area.south, area.east, area.north]; // same file feeds the 'Ambil peta' workflow
 import { buildings, centroid, MAGGIORE_CENTER } from '../data/geo';
 import { sunNow } from '../lib/sun';
 import { icon } from './icons';
@@ -17,7 +20,7 @@ const mix = (a: string, b: string, t: number) => { const x = hex(a), y = hex(b);
 
 export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   const map = new maplibregl.Map({
-    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: -20, minZoom: 12, maxZoom: 19.5, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
+    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: -20, minZoom: 12, maxZoom: 19.5, fadeDuration: 0, pixelRatio: LITE ? 1 : window.devicePixelRatio, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
     style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe4e6' } }] },
     attributionControl: false, dragRotate: true, touchPitch: true,
   });
@@ -59,8 +62,8 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     map.addLayer({ id: 'a-road', type: 'line', source: 'area', 'source-layer': 'roads', filter: ['!in', 'kind', 'path', 'rail', 'ferry'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, kinds(3, 2.5, 2, 1), 20, kinds(220, 150, 100, 50)] } });
-    map.addLayer({ id: 'a-bld', type: 'fill-extrusion', source: 'area', 'source-layer': 'buildings', minzoom: 14,
-      paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['coalesce', ['get', 'height'], ['+', 6, ['%', ['to-number', ['id'], 0], 9]]], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true } }, 'bld');
+    map.addLayer({ id: 'a-bld', type: 'fill-extrusion', source: 'area', 'source-layer': 'buildings', minzoom: LITE ? 16 : 14,
+      paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['coalesce', ['get', 'height'], ['+', 6, ['%', ['to-number', ['id'], 0], 9]]], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': !LITE } }, 'bld');
     sunInfo = applySun()!;
   }
 

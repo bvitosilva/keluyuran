@@ -1,18 +1,14 @@
 import './styles.css';
-import placesData from './data/places.json';
 import { L, t } from './lib/i18n';
 import { isApp } from './lib/platform';
 import { store, type MyPlace } from './lib/store';
 import { isOpen, hoursFor, jakartaNow } from './lib/hours';
-import { revealEmail } from './lib/secret';
-import { createMap, type Pin } from './map/map';
+import { createMap } from './map/map';
 import { icon } from './map/icons';
-
-type Place = (typeof placesData)[number] & { mine?: boolean; lng?: number; lat?: number };
-const CATS = Object.keys(L.cat);
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const rp = (n: number) => 'Rp ' + n.toLocaleString('id-ID');
-const $ = <T extends HTMLElement>(s: string, r: ParentNode = document) => r.querySelector(s) as T;
+import { CATS, $, esc, rp, toast, modal, catOptions } from './ui';
+import { type Place, allPlaces, pinOf } from './places';
+import { mailFlow } from './views/mail';
+import { onboarding } from './views/onboarding';
 
 const app = $('#app');
 const NAV = [
@@ -39,18 +35,12 @@ app.innerHTML = `
 <nav>${NAV.map(([k, ic]) => `<button data-v="${k}">${ic}${t('nav.' + k)}</button>`).join('')}</nav>
 <div class="sheet" id="sheet"></div>`;
 
-// ---------- data ----------
-const allPlaces = (): Place[] => [...(placesData as Place[]), ...store.get().mine.map((m) => ({ id: m.id, name: m.name, category: m.category, area: 'Tempatku', summary: m.notes, mine: true, lng: m.lng, lat: m.lat, hours: {}, menu: [], contact: {}, links: {}, tags: [], price_tier: 0, section: '', block: '', unit: '', building: '' } as unknown as Place))];
-const pinOf = (p: Place): Pin => ({ id: p.id, name: p.name, category: p.category, building: p.building || undefined, lng: p.lng, lat: p.lat, mine: p.mine });
 
 // ---------- map ----------
 const mapApi = createMap($('#map'), (id) => openPlace(id));
 const refreshPins = () => mapApi.setPins(allPlaces().map(pinOf));
 refreshPins();
 
-function toast(msg: string) {
-  const e = document.createElement('div'); e.className = 'toast'; e.textContent = msg; document.body.appendChild(e); setTimeout(() => e.remove(), 3000);
-}
 $('#b-locate').onclick = () => mapApi.locate(() => {}, (w) => toast(w === 'denied' ? t('map.locDenied') : t('map.locOut')));
 $('#b-suggest').onclick = () => mailFlow('suggest');
 
@@ -151,13 +141,6 @@ function renderSettings() {
   f.onchange = async () => { const ok = store.importJson(await f.files![0].text()); toast(ok ? t('settings.imported') : t('settings.importFail')); refreshPins(); renderSettings(); };
 }
 
-// ---------- modals ----------
-function modal(html: string): HTMLElement {
-  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="box">${html}</div>`;
-  m.onclick = (e) => { if (e.target === m) m.remove(); };
-  document.body.appendChild(m); return m;
-}
-const catOptions = () => CATS.map((c) => `<option value="${c}">${t('cat.' + c)}</option>`).join('');
 
 function addMineModal() {
   const c = mapApi.center();
@@ -172,51 +155,5 @@ function addMineModal() {
   };
 }
 
-/** "Usulkan Tempat", "Kirim ke Tim", "Hubungi Kami": a prefilled email, behind a simple human check. */
-function mailFlow(kind: 'suggest' | 'send' | 'contact', p?: Place) {
-  const a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 8);
-  const title = kind === 'suggest' ? t('suggest.title') : kind === 'send' ? t('suggest.sendTitle') : t('suggest.contactTitle');
-  const form = kind === 'contact'
-    ? `<label>${t('suggest.msg')}</label><textarea id="o" rows="4"></textarea>`
-    : `<label>${t('suggest.name')}</label><input id="n" maxlength="80" value="${esc(p?.name || '')}"><label>${t('suggest.cat')}</label><select id="c">${catOptions()}</select>
-       <label>${t('suggest.addr')}</label><input id="ad" maxlength="120"><label>${t('suggest.notes')}</label><textarea id="o" rows="3">${esc(p?.summary || '')}</textarea>`;
-  const m = modal(`<h2>${title}</h2><p class="note">${t('suggest.hint')}</p>${form}
-    <label>${t('suggest.anon')}</label><input id="an" maxlength="40">
-    <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <label>${t('suggest.check', { a, b })}</label><input id="chk" inputmode="numeric" autocomplete="off">
-    <div class="err" id="err"></div><div id="out"></div>
-    <div class="row2" style="margin-top:14px"><button class="btn ghost" id="x" style="flex:1">${t('suggest.cancel')}</button><button class="btn primary" id="go" style="flex:1">${t('suggest.next')}</button></div>`);
-  if (p && kind === 'send') $<HTMLSelectElement>('#c', m).value = p.category;
-  $('#x', m).onclick = () => m.remove();
-  $('#go', m).onclick = () => {
-    const ok = $<HTMLInputElement>('#chk', m).value.trim() === String(a + b) && !$<HTMLInputElement>('#web', m).value;
-    if (!ok) { $('#err', m).textContent = t('suggest.checkBad'); return; }
-    $('#err', m).textContent = '';
-    const g = (id: string) => (m.querySelector('#' + id) as HTMLInputElement | null)?.value.trim() || '';
-    const name = g('n');
-    const subject = kind === 'contact' ? t('suggest.subjectContact') : t('suggest.subject', { name: name || '-' });
-    const body = kind === 'contact' ? `${g('o')}\n\n— ${g('an') || 'Anonim'}`
-      : `Nama tempat: ${name}\nKategori: ${t('cat.' + g('c'))}\nAlamat / patokan: ${g('ad')}\nCatatan: ${g('o')}\n${p?.mine ? `Lokasi: ${p.lat},${p.lng}\n` : ''}\nDikirim oleh: ${g('an') || 'Anonim'}`;
-    const to = revealEmail();
-    const href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    $('#out', m).innerHTML = `<p class="note" style="margin-top:12px">${t('suggest.revealed')}<br><b>${to}</b></p><a class="btn red" style="display:grid;place-items:center;text-decoration:none;margin-top:8px" href="${href}">${t('suggest.openMail')}</a><button class="btn ghost" id="cp" style="width:100%;margin-top:8px">${t('suggest.copy')}</button>`;
-    $('#go', m).remove();
-    $('#cp', m).onclick = () => { navigator.clipboard?.writeText(to); $('#cp', m).textContent = t('suggest.copied'); };
-  };
-}
-
-// ---------- onboarding ----------
-function onboarding() {
-  const o = document.createElement('div'); o.className = 'onb';
-  o.innerHTML = `<div class="brand"><span class="label">${t('app.name')}</span><span class="hud-text">Gading Serpong · BSD</span></div>
-    <div class="slides">${(L.onboarding.slides as any[]).map((s) => `<div class="slide"><div class="art"></div><h2>${s.t}</h2><p>${s.d}</p></div>`).join('')}</div>
-    <div class="dots">${(L.onboarding.slides as any[]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
-    <button class="btn red big" id="go">${t('onboarding.go')}</button><small>${t('onboarding.small')}</small>`;
-  document.body.appendChild(o);
-  const sl = $('.slides', o);
-  sl.onscroll = () => { const i = Math.round(sl.scrollLeft / sl.clientWidth); o.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i)); };
-  $('#go', o).onclick = () => { localStorage.setItem('keluyuran.onb', '1'); o.remove(); mapApi.resize(); };
-}
-
 go('peta');
-if (!localStorage.getItem('keluyuran.onb')) onboarding();
+if (!localStorage.getItem('keluyuran.onb')) onboarding(() => mapApi.resize());
