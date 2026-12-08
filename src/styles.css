@@ -63,7 +63,8 @@ nav svg { display: block; margin: 0 auto 2px; }
 .pin { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--c-label-bg); background: var(--c-surface); color: var(--c-label-bg); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
 .pin svg { transform: rotate(45deg); }
 .pin-mine { background: var(--c-label-bg); color: #fff; }
-.diamond { color: var(--c-accent); pointer-events: none; animation: pulse 1.8s ease-in-out infinite; filter: drop-shadow(0 0 3px rgba(255,255,255,.7)); }
+.diamond { color: var(--c-accent); pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.7)); }
+.diamond svg { animation: pulse 1.8s ease-in-out infinite; } /* animate the inner svg: MapLibre positions .diamond with transform */
 @keyframes pulse { 50% { transform: scale(1.15); } }
 .me { width: 16px; height: 16px; border-radius: 50%; background: #2a6df4; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(42,109,244,.25); }
 .maplibregl-ctrl-attrib { display: none; }

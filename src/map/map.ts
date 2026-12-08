@@ -1,8 +1,12 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import { Protocol } from 'pmtiles';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
-import { buildings, osmBuildings, osmRoads, centroid, MAGGIORE_CENTER } from '../data/geo';
+maplibregl.addProtocol('pmtiles', new Protocol().tile);
+const WAY0 = 2 ** 45; // Protomaps feature id of a building = 2^45 + OSM way id
+const AREA = [106.6, -6.31, 106.665, -6.235]; // must match the 'Ambil peta' workflow bbox (west, south, east, north)
+import { buildings, centroid, MAGGIORE_CENTER } from '../data/geo';
 import { sunNow } from '../lib/sun';
 import { icon } from './icons';
 
@@ -13,7 +17,7 @@ const mix = (a: string, b: string, t: number) => { const x = hex(a), y = hex(b);
 
 export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   const map = new maplibregl.Map({
-    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: -20, minZoom: 14, maxZoom: 19.5,
+    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: -20, minZoom: 12, maxZoom: 19.5, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
     style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe4e6' } }] },
     attributionControl: false, dragRotate: true, touchPitch: true,
   });
@@ -28,7 +32,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     if (!map.getLayer('bld')) return;
     const base = mix(css('--m-day-bld'), css('--m-night-bld'), night);
     map.setPaintProperty('bld', 'fill-extrusion-color', ['case', ['==', ['get', 'id'], selectedBuilding], css('--c-accent'), base]);
-    if (map.getLayer('osmbld')) map.setPaintProperty('osmbld', 'fill-extrusion-color', ['case', ['==', ['get', 'id'], selectedBuilding], css('--c-accent'), mix('#c9d0d3', css('--m-night-bld'), night)]);
+    if (map.getLayer('a-bld')) map.setPaintProperty('a-bld', 'fill-extrusion-color', ['case', ['==', ['id'], WAY0 + Number(selectedBuilding.replace('way/', ''))], css('--c-accent'), mix('#c9d0d3', css('--m-night-bld'), night)]);
   };
   const applySun = () => {
     const { alt, az, now } = sunNow();
@@ -37,28 +41,39 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     const polar = Math.min(88, Math.max(5, 90 - Math.max(alt, 8)));
     map.setLight({ anchor: 'map', position: [1.5, ((az % 360) + 360) % 360, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: 0.22 + 0.2 * a } as any);
     map.setPaintProperty('bg', 'background-color', mix(css('--m-day-bg'), css('--m-night-bg'), night));
-    for (const l of ['osmroad']) if (map.getLayer(l)) map.setPaintProperty(l, 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
+    if (map.getLayer('a-road')) map.setPaintProperty('a-road', 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
     paintBuildings();
     document.documentElement.style.setProperty('--night', String(night.toFixed(2)));
     return { alt, az, night, now };
   };
   let sunInfo = { alt: 0, az: 0, night: 0, now: new Date() };
 
+
+  /** Whole-area base map from public/data/area.pmtiles (Protomaps schema, OSM data). Skipped if the file is not there yet. */
+  async function addAreaTiles() {
+    const url = new URL('data/area.pmtiles', location.href).href;
+    if (!(await fetch(url, { method: 'HEAD' }).then((r) => r.ok, () => false))) return;
+    map.addSource('area', { type: 'vector', url: 'pmtiles://' + url, attribution: '© OpenStreetMap' });
+    const kinds = (a: number, b: number, c: number, d: number): any => ['match', ['get', 'kind'], 'highway', a, 'major_road', b, 'medium_road', c, d];
+    map.addLayer({ id: 'a-water', type: 'fill', source: 'area', 'source-layer': 'water', paint: { 'fill-color': '#cdd6da' } });
+    map.addLayer({ id: 'a-road', type: 'line', source: 'area', 'source-layer': 'roads', filter: ['!in', 'kind', 'path', 'rail', 'ferry'],
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, kinds(3, 2.5, 2, 1), 20, kinds(220, 150, 100, 50)] } });
+    map.addLayer({ id: 'a-bld', type: 'fill-extrusion', source: 'area', 'source-layer': 'buildings', minzoom: 14,
+      paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['coalesce', ['get', 'height'], ['+', 6, ['%', ['to-number', ['id'], 0], 9]]], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true } }, 'bld');
+    sunInfo = applySun()!;
+  }
+
   map.on('load', () => {
-    map.addSource('osmroads', { type: 'geojson', data: osmRoads });
-    map.addSource('osmbld', { type: 'geojson', data: osmBuildings });
     map.addSource('bld', { type: 'geojson', data: buildings });
-    map.addLayer({ id: 'osmroad', type: 'line', source: 'osmroads', layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.21], 20, ['*', ['get', 'w'], 13.5]] } });
-    map.addLayer({ id: 'osmbld', type: 'fill-extrusion', source: 'osmbld',
-      paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true } });
+    addAreaTiles();
     map.addLayer({ id: 'bld', type: 'fill-extrusion', source: 'bld',
       paint: { 'fill-extrusion-color': '#c4cbce', 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
     sunInfo = applySun()!;
     drawPins();
   });
-  for (const L of ['bld', 'osmbld']) map.on('click', L, (e: any) => {
-    const b = e.features?.[0]?.properties?.id as string | undefined;
+  for (const L of ['bld', 'a-bld']) map.on('click', L, (e: any) => {
+    const f = e.features?.[0]; const b = L === 'a-bld' ? 'way/' + (f?.id - WAY0) : (f?.properties?.id as string | undefined);
     const p = pinData.find((x) => x.building === b);
     if (p) onPick(p.id);
   });
@@ -66,7 +81,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   map.on('mouseleave', 'bld', () => (map.getCanvas().style.cursor = ''));
   setInterval(() => { if (map.loaded()) sunInfo = applySun()!; }, 60_000);
 
-  function lngLat(p: Pin): [number, number] | null { return p.building ? centroid(p.building) : p.lng != null ? [p.lng, p.lat!] : null; }
+  function lngLat(p: Pin): [number, number] | null { return (p.building && centroid(p.building)) || (p.lng != null ? [p.lng, p.lat!] : null); }
   function drawPins() {
     markers.splice(0).forEach((m) => m.remove());
     for (const p of pinData) {
@@ -100,7 +115,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     locate(ok: (ll: [number, number]) => void, fail: (why: 'denied' | 'out') => void) {
       navigator.geolocation?.getCurrentPosition((pos) => {
         const ll: [number, number] = [pos.coords.longitude, pos.coords.latitude];
-        if (Math.abs(ll[0] - MAGGIORE_CENTER[0]) > 0.12 || Math.abs(ll[1] - MAGGIORE_CENTER[1]) > 0.12) return fail('out');
+        if (ll[0] < AREA[0] || ll[0] > AREA[2] || ll[1] < AREA[1] || ll[1] > AREA[3]) return fail('out');
         if (!userDot) { const e = document.createElement('div'); e.className = 'me'; userDot = new maplibregl.Marker({ element: e }).setLngLat(ll).addTo(map); } else userDot.setLngLat(ll);
         map.flyTo({ center: ll, zoom: 18, duration: 800 }); ok(ll);
       }, () => fail('denied'), { enableHighAccuracy: true, timeout: 10000 });

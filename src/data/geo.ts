@@ -1,8 +1,6 @@
 // Hand-drawn PLACEHOLDER geometry (no OpenStreetMap data yet). Coordinates are approximate and will be replaced
 // by real OSM outlines / owner-supplied corner points (see PRD section 23, "block sheet").
 import type { Feature, FeatureCollection, Polygon, LineString } from 'geojson';
-import maggioreOsm from './osm/maggiore.json';
-import anivaOsm from './osm/aniva.json';
 
 export type Origin = { lng: number; lat: number };
 const M_LAT = 1 / 110574; // degrees per metre
@@ -119,28 +117,8 @@ export const ANIVA_CENTER: [number, number] = [106.6222, -6.2719];
 
 /** Centroid of a building by id (for pins). */
 export function centroid(id: string): [number, number] | null {
-  const f = buildings.features.find((b) => b.properties!.id === id) ?? osmBuildings.features.find((b) => b.properties!.id === id);
+  const f = buildings.features.find((b) => b.properties!.id === id);
   if (!f) return null;
   const ring = f.geometry.coordinates[0].slice(0, 4);
   return [ring.reduce((s, p) => s + p[0], 0) / 4, ring.reduce((s, p) => s + p[1], 0) / 4];
 }
-
-// ---- OpenStreetMap context layer (c) OpenStreetMap contributors (ODbL), fetched by the "Ambil data OSM" workflow ----
-const osmAll = [...(maggioreOsm as any).features, ...(anivaOsm as any).features] as Feature<any>[];
-const osmSeen = new Set<string>();
-const osmUniq = osmAll.filter((f) => !osmSeen.has(f.properties!.osm) && osmSeen.add(f.properties!.osm));
-export const osmBuildings: FeatureCollection<Polygon> = {
-  type: 'FeatureCollection',
-  features: osmUniq.filter((f) => f.properties!.kind === 'building').map((f) => ({
-    type: 'Feature', geometry: f.geometry,
-    properties: { id: f.properties!.osm, height: f.properties!.h ?? 6 + hash(f.properties!.osm) * 8, kind: 'osm' },
-  })),
-};
-const hw: Record<string, number> = { motorway: 20, trunk: 18, primary: 16, secondary: 13, tertiary: 11, residential: 7, unclassified: 7, service: 4, living_street: 5, pedestrian: 3 };
-export const osmRoads: FeatureCollection<LineString> = {
-  type: 'FeatureCollection',
-  features: osmUniq.filter((f) => f.properties!.kind === 'road').map((f) => ({
-    type: 'Feature', geometry: f.geometry, properties: { w: hw[f.properties!.hw] ?? 5 },
-  })),
-};
-
