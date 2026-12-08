@@ -2,7 +2,7 @@ import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
-import { buildings, roads, centroid, MAGGIORE_CENTER } from '../data/geo';
+import { buildings, roads, osmBuildings, osmRoads, centroid, MAGGIORE_CENTER } from '../data/geo';
 import { sunNow } from '../lib/sun';
 import { icon } from './icons';
 
@@ -28,6 +28,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     if (!map.getLayer('bld')) return;
     const base = mix(css('--m-day-bld'), css('--m-night-bld'), night);
     map.setPaintProperty('bld', 'fill-extrusion-color', ['case', ['==', ['get', 'id'], selectedBuilding], css('--c-accent'), base]);
+    if (map.getLayer('osmbld')) map.setPaintProperty('osmbld', 'fill-extrusion-color', ['case', ['==', ['get', 'id'], selectedBuilding], css('--c-accent'), mix('#c9d0d3', css('--m-night-bld'), night)]);
   };
   const applySun = () => {
     const { alt, az, now } = sunNow();
@@ -36,7 +37,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     const polar = Math.min(88, Math.max(5, 90 - Math.max(alt, 8)));
     map.setLight({ anchor: 'map', position: [1.5, ((az % 360) + 360) % 360, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: 0.22 + 0.2 * a } as any);
     map.setPaintProperty('bg', 'background-color', mix(css('--m-day-bg'), css('--m-night-bg'), night));
-    if (map.getLayer('road')) map.setPaintProperty('road', 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
+    for (const l of ['road', 'osmroad']) if (map.getLayer(l)) map.setPaintProperty(l, 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
     paintBuildings();
     document.documentElement.style.setProperty('--night', String(night.toFixed(2)));
     return { alt, az, night, now };
@@ -45,7 +46,13 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
 
   map.on('load', () => {
     map.addSource('roads', { type: 'geojson', data: roads });
+    map.addSource('osmroads', { type: 'geojson', data: osmRoads });
+    map.addSource('osmbld', { type: 'geojson', data: osmBuildings });
     map.addSource('bld', { type: 'geojson', data: buildings });
+    map.addLayer({ id: 'osmroad', type: 'line', source: 'osmroads', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.21], 20, ['*', ['get', 'w'], 13.5]] } });
+    map.addLayer({ id: 'osmbld', type: 'fill-extrusion', source: 'osmbld',
+      paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': true } });
     map.addLayer({ id: 'road', type: 'line', source: 'roads', layout: { 'line-cap': 'butt' },
       paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, ['*', ['get', 'w'], 0.21], 20, ['*', ['get', 'w'], 13.5]] } });
     map.addLayer({ id: 'bld', type: 'fill-extrusion', source: 'bld',
@@ -53,7 +60,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     sunInfo = applySun()!;
     drawPins();
   });
-  map.on('click', 'bld', (e: any) => {
+  for (const L of ['bld', 'osmbld']) map.on('click', L, (e: any) => {
     const b = e.features?.[0]?.properties?.id as string | undefined;
     const p = pinData.find((x) => x.building === b);
     if (p) onPick(p.id);

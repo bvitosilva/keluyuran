@@ -1,6 +1,8 @@
 // Hand-drawn PLACEHOLDER geometry (no OpenStreetMap data yet). Coordinates are approximate and will be replaced
 // by real OSM outlines / owner-supplied corner points (see PRD section 23, "block sheet").
 import type { Feature, FeatureCollection, Polygon, LineString } from 'geojson';
+import maggioreOsm from './osm/maggiore.json';
+import anivaOsm from './osm/aniva.json';
 
 export type Origin = { lng: number; lat: number };
 const M_LAT = 1 / 110574; // degrees per metre
@@ -18,10 +20,6 @@ function rect(o: Origin, x: number, y: number, w: number, d: number): [number, n
 }
 const line = (o: Origin, pts: [number, number][]): [number, number][] =>
   pts.map(([x, y]) => [o.lng + x * mLng(o.lat), o.lat + y * M_LAT]);
-
-const road = (o: Origin, pts: [number, number][], name: string, w: number): Feature<LineString> => ({
-  type: 'Feature', properties: { name, w }, geometry: { type: 'LineString', coordinates: line(o, pts) },
-});
 
 type Unit = { id: string; unit: string; w: number };
 
@@ -50,11 +48,6 @@ const magUnits = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 20, 21
 const magWE = [...magUnits].reverse();
 const magRow = row(MAG, -92, 0, 15, nums(magWE, 'maggiore-ac', (n) => (n === 1 || n === 22 ? 5 : 4.5)), 7, 14, 'poi');
 
-// ---- Aniva Junction (placeholder): two facing rows, block A (north) and B (south), 5.5 m units ----
-// Stand-in rows at the middle of the owner's Aniva span (-6.2689,106.6257 to -6.2750,106.6188).
-const ANI: Origin = { lng: 106.6222, lat: -6.2719 };
-const aniA = row(ANI, -30, 14, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-a', () => 5.5), 7, 16, 'poi');
-const aniB = row(ANI, -30, -30, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-b', () => 5.5), 7, 16, 'poi');
 
 // ---- Maggiore Junction (from the developer's site plan, 2026-12-08). Local metres, x east, y north, origin ~ south-west of Blok Q. ----
 // Coordinates of the origin are a GUESS (no map data); unit numbers, sizes and arrangement follow the brochure site plan.
@@ -103,17 +96,6 @@ const junction: Feature<Polygon>[] = [
   box(JUN, 'junction-u-1', '1', -48, 78, 40, 32, 9, 10),
   box(JUN, 'junction-u-2', '2', -3, 78, 60, 32, 9, 10),
 ];
-const junRoads: Feature<LineString>[] = [
-  road(JUN, [[-80, -140], [-80, 220]], 'Jl. Boulevard Gading Serpong', 36),
-  road(JUN, [[-80, -80], [220, -80]], 'Jl. Maggiore Boulevard', 30),
-  road(JUN, [[-80, 148], [220, 148]], 'Jl. Maggiore Grande', 20),
-  road(JUN, [[38.75, -80], [38.75, 148]], 'Jl. Dalam 1', 17),
-  road(JUN, [[86, -26], [86, 148]], 'Jl. Dalam 2', 17),
-  road(JUN, [[-10, -26], [-10, 148]], 'Jl. Dalam 0', 17),
-  road(JUN, [[-80, 66.5], [140, 66.5]], 'Jl. Maggiore Junction', 17),
-  road(JUN, [[-10, -13], [140, -13]], 'Jl. Dalam Selatan', 17),
-];
-
 // ---- Maggiore Signature West (from the developer's site plan). Local metres from the plan: x east, y north, y=0 = front edge of Blok ZB. ----
 // Origin is a GUESS (no coordinates in the brochure). Unit numbers/sizes follow the plan; the curved Blok ZA is approximated by 4 straight segments.
 // Anchor (owner, Google Maps, estimate): Blok ZB unit 51 = (-6.270949, 106.632465) = local (3.15, 8).
@@ -156,53 +138,41 @@ const signature: Feature<Polygon>[] = [
   poly('signature-anchor-1', [[565, 440], [1330, 350], [1315, 540], [745, 580]], 9),
   poly('signature-anchor-2', [[945, 645], [1330, 620], [1285, 835], [1175, 760]], 9),
 ];
-const sigRoads: Feature<LineString>[] = [
-  road(SIG, [[191, -300], [191, 140]], 'Jl. Raya Serpong', 28),
-  road(SIG, [[-60, -140], [260, -140]], 'Jl. Maggiore Grande', 20),
-  ...[[[-60, -50], [40, -135], [150, -190]]].map((pts) => road(SIG, pts as [number, number][], 'Jl. Jenderal Soedirman', 36)),
-  road(SIG, [[-6, 22], [191, 22]], 'Jl. Dalam ZB', 10),
-];
-
-// ---- Scenery: non-POI buildings so the map reads like a city ----
-function scenery(): Feature<Polygon>[] {
-  const out: Feature<Polygon>[] = [];
-  const rows: [Origin, number, number, number, number, string][] = [
-    [MAG, -92, 52, 15, 20, 'mag-n1'], [MAG, -92, 78, 15, 20, 'mag-n2'], [MAG, -92, -62, 14, 18, 'mag-s1'],
-    [ANI, -30, 52, 14, 14, 'ani-n1'], [ANI, -30, -66, 14, 14, 'ani-s1'], [ANI, 40, -30, 20, 8, 'ani-e1'], [ANI, 40, 14, 20, 8, 'ani-e2'],
-  ];
-  for (const [o, x0, y0, d, count, tag] of rows) {
-    const units: Unit[] = Array.from({ length: count }, (_, i) => ({ id: `${tag}-${i}`, unit: String(i), w: 5 + Math.round(hash(tag + i) * 3) }));
-    out.push(...row(o, x0, y0, d, units, 5, 22, 'bg'));
-  }
-  return out;
-}
-
 export const buildings: FeatureCollection<Polygon> = {
   type: 'FeatureCollection',
-  features: [...junction, ...signature, ...magRow, ...aniA, ...aniB, ...scenery()],
+  features: [...junction, ...signature, ...magRow],
 };
 
-export const roads: FeatureCollection<LineString> = {
-  type: 'FeatureCollection',
-  features: [
-    ...junRoads,
-    ...sigRoads,
-    road(MAG, [[-260, -13], [140, -13]], 'Jl. Milano Raya', 16),
-    road(MAG, [[18, -300], [18, 320]], 'Boulevard Gading Serpong', 30),
-    road(MAG, [[-260, 40], [140, 40]], 'Jl. Contoh Utara', 10),
-    road(ANI, [[-200, -10], [200, -10]], 'Jl. Contoh Aniva', 12),
-    road(ANI, [[-200, 38], [200, 38]], 'Jl. Contoh Aniva 2', 10),
-    road(ANI, [[30, -200], [30, 200]], 'Jl. Contoh Persimpangan', 12),
-  ],
-};
 
 export const MAGGIORE_CENTER: [number, number] = [JUN.lng + 45 * mLng(JUN.lat), JUN.lat + 25 * M_LAT];
-export const ANIVA_CENTER: [number, number] = [ANI.lng, ANI.lat];
+export const ANIVA_CENTER: [number, number] = [106.6222, -6.2719];
 
 /** Centroid of a building by id (for pins). */
 export function centroid(id: string): [number, number] | null {
-  const f = buildings.features.find((b) => b.properties!.id === id);
+  const f = buildings.features.find((b) => b.properties!.id === id) ?? osmBuildings.features.find((b) => b.properties!.id === id);
   if (!f) return null;
   const ring = f.geometry.coordinates[0].slice(0, 4);
   return [ring.reduce((s, p) => s + p[0], 0) / 4, ring.reduce((s, p) => s + p[1], 0) / 4];
 }
+
+// ---- OpenStreetMap context layer (c) OpenStreetMap contributors (ODbL), fetched by the "Ambil data OSM" workflow ----
+const osmAll = [...(maggioreOsm as any).features, ...(anivaOsm as any).features] as Feature<any>[];
+const osmSeen = new Set<string>();
+const osmUniq = osmAll.filter((f) => !osmSeen.has(f.properties!.osm) && osmSeen.add(f.properties!.osm));
+export const osmBuildings: FeatureCollection<Polygon> = {
+  type: 'FeatureCollection',
+  features: osmUniq.filter((f) => f.properties!.kind === 'building').map((f) => ({
+    type: 'Feature', geometry: f.geometry,
+    properties: { id: f.properties!.osm, height: f.properties!.height ?? (f.properties!.levels ? f.properties!.levels * 3.5 : 6 + hash(f.properties!.osm) * 8), kind: 'osm' },
+  })),
+};
+const hw: Record<string, number> = { motorway: 20, trunk: 18, primary: 16, secondary: 13, tertiary: 11, residential: 7, unclassified: 7, service: 4, living_street: 5, footway: 1.5, path: 1, pedestrian: 3, cycleway: 1.5, track: 3 };
+export const osmRoads: FeatureCollection<LineString> = {
+  type: 'FeatureCollection',
+  features: osmUniq.filter((f) => f.properties!.kind === 'road' && !['footway', 'path', 'steps', 'cycleway', 'track'].includes(f.properties!.highway)).map((f) => ({
+    type: 'Feature', geometry: f.geometry, properties: { name: f.properties!.name, w: hw[f.properties!.highway] ?? 5 },
+  })),
+};
+
+/** Roads come from OpenStreetMap (osmRoads); the hand-drawn ones were removed. */
+export const roads: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };

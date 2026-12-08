@@ -124,9 +124,9 @@
   "category": "makan-minum",
   "area": "Aniva Junction",
   "section": "Aniva Junction",
-  "block": "A",
-  "unit": "2",
-  "building": "aniva-a-2",
+  "block": "",
+  "unit": "",
+  "building": "way/646162526",
   "hours": {
    "default": "11:00-22:00"
   },
@@ -150,9 +150,9 @@
   "category": "belanja",
   "area": "Aniva Junction",
   "section": "Aniva Junction",
-  "block": "A",
-  "unit": "5",
-  "building": "aniva-a-5",
+  "block": "",
+  "unit": "",
+  "building": "way/646163158",
   "hours": {
    "default": "00:00-23:59"
   },
@@ -171,9 +171,9 @@
   "category": "toko-jasa",
   "area": "Aniva Junction",
   "section": "Aniva Junction",
-  "block": "B",
-  "unit": "3",
-  "building": "aniva-b-3",
+  "block": "",
+  "unit": "",
+  "building": "way/646163149",
   "hours": {
    "default": "08:00-17:00"
   },
