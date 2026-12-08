@@ -13,6 +13,13 @@ export const store = {
   addMine(p: Omit<MyPlace, 'id'>) { d.mine.push({ ...p, id: 'my_' + Math.random().toString(36).slice(2, 9) }); save(); },
   exportJson: () => JSON.stringify({ app: 'keluyuran', version: 1, ...d }, null, 2),
   importJson(s: string): boolean {
-    try { const j = JSON.parse(s); if (j.app !== 'keluyuran') return false; d = { username: String(j.username || ''), favs: j.favs || [], mine: j.mine || [] }; save(); return true; } catch { return false; }
+    try {
+      const j = JSON.parse(s); if (j?.app !== 'keluyuran') return false;
+      const str = (v: unknown) => (typeof v === 'string' ? v : '');
+      const mine: MyPlace[] = (Array.isArray(j.mine) ? j.mine : []).filter((m: any) => m && typeof m.name === 'string' && Number.isFinite(m.lng) && Number.isFinite(m.lat))
+        .map((m: any) => ({ id: str(m.id) || 'my_' + Math.random().toString(36).slice(2, 9), name: m.name.slice(0, 80), category: str(m.category) || 'toko-jasa', notes: str(m.notes), lng: m.lng, lat: m.lat }));
+      d = { username: str(j.username).slice(0, 24), favs: (Array.isArray(j.favs) ? j.favs : []).filter((x: unknown) => typeof x === 'string'), mine };
+      save(); return true;
+    } catch { return false; }
   },
 };
