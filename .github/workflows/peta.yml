@@ -17,9 +17,11 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
       - name: Extract area
         run: |
+          mkdir -p public/data
           for i in 1 2 3 4 5 6 7; do
             d=$(date -u -d "-$i day" +%Y%m%d)
-            if curl -sfI "https://build.protomaps.com/$d.pmtiles" >/dev/null; then
+            code=$(curl -s -o /dev/null -w "%{http_code}" -r 0-0 "https://build.protomaps.com/$d.pmtiles"); echo "$d -> $code"
+            if [ "$code" = 206 ] || [ "$code" = 200 ]; then
               ./pmtiles extract "https://build.protomaps.com/$d.pmtiles" public/data/area.pmtiles --bbox="${{ inputs.bbox }}" --maxzoom=15 && echo "build $d" && break
             fi
           done
