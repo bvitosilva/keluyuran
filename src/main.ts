@@ -26,7 +26,7 @@ app.innerHTML = `
     <div class="hud">
       <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
       <div class="tl-info"><span class="label">Keluyuran</span><span class="hud-text" id="hud-user"></span></div>
-      <div class="tr-info"><span class="hud-text">${t('map.sunNow')}</span><div class="sunbar"><i id="sunfill"></i></div><span class="hud-text" id="hud-clock"></span></div>
+      <div class="tr-info"><span class="hud-text" id="hud-clock"></span></div>
       <div class="bl-btns"><button class="btn primary" id="b-suggest">${t('map.suggest')}</button></div>
       <div class="br-btns">
         <button class="sq" id="b-compass" aria-label="${t('map.compass')}"><svg id="needle" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2l5 11H8z" fill="#d3202a"/><path d="M13 24l-5-11h10z" fill="#fff"/><circle cx="13" cy="13" r="1.6" fill="#0c0e0f"/></svg></button>
@@ -54,10 +54,8 @@ $('#b-locate').onclick = () => mapApi.locate(() => {}, (w) => toast(w === 'denie
 $('#b-suggest').onclick = () => mailFlow('suggest');
 
 function tickHud() {
-  const { alt, now } = mapApi.sun();
-  const j = jakartaNow(now);
+  const j = jakartaNow(new Date());
   $('#hud-clock').textContent = `${String(Math.floor(j.min / 60)).padStart(2, '0')}:${String(j.min % 60).padStart(2, '0')} WIB`;
-  $('#sunfill').style.width = Math.max(0, Math.min(100, (alt / 70) * 100)) + '%';
   $('#hud-user').textContent = isApp && store.get().username ? '// ' + store.get().username : '';
 }
 setInterval(tickHud, 5000); setTimeout(tickHud, 800);

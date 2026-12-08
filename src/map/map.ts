@@ -11,14 +11,11 @@ const WAY0 = 2 ** 45; // Protomaps feature id of a building = 2^45 + OSM way id
 const LITE = new URLSearchParams(location.search).get('ringan') === '1' || ((navigator as any).deviceMemory ?? 8) <= 2;
 const AREA = [area.west, area.south, area.east, area.north]; // same file feeds the 'Ambil peta' workflow
 import { buildings, centroid, MAGGIORE_CENTER } from '../data/geo';
-import { sunNow } from '../lib/sun';
 import { icon } from './icons';
 import { prefs } from '../lib/prefs';
 
 export type Pin = { id: string; name: string; category: string; building?: string; lng?: number; lat?: number; mine?: boolean };
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-const hex = (h: string) => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
-const mix = (a: string, b: string, t: number) => { const x = hex(a), y = hex(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
 
 export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   const map = new maplibregl.Map({
@@ -28,35 +25,24 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   });
   if (new URLSearchParams(location.search).get('debug')) (window as any).__map = map;
   let selectedBuilding = '';
-  let night = 0;
   const markers: maplibregl.Marker[] = [];
   let diamond: maplibregl.Marker | null = null;
   let pinData: Pin[] = [];
 
   const paintBuildings = () => {
     if (!map.getLayer('bld')) return;
-    const base = mix(css('--m-day-bld'), css('--m-night-bld'), night);
+    const base = css('--m-bld');
     map.setPaintProperty('bld', 'fill-extrusion-color', ['case', ['==', ['get', 'id'], selectedBuilding], css('--c-accent'), base]);
-    if (map.getLayer('a-bld')) map.setPaintProperty('a-bld', 'fill-extrusion-color', ['case', ['==', ['id'], WAY0 + Number(selectedBuilding.replace('way/', ''))], css('--c-accent'), mix('#c9d0d3', css('--m-night-bld'), night)]);
+    if (map.getLayer('a-bld')) map.setPaintProperty('a-bld', 'fill-extrusion-color', ['case', ['==', ['id'], WAY0 + Number(selectedBuilding.replace('way/', ''))], css('--c-accent'), css('--m-bld-area')]);
   };
-  const applySun = () => {
-    const { alt, az, now } = sunNow();
-    const a = Math.max(0, Math.min(1, (alt + 6) / 18)); // 0 at night .. 1 in daylight
-    night = 1 - a;
-    // Daytime: the real sun. Night: a fixed dim "moonlight" from the north-west so shapes stay readable.
-    const day = alt > 2;
-    const polar = day ? Math.min(75, Math.max(25, 90 - alt)) : 60;
-    map.setLight({ anchor: 'map', position: [1.5, day ? ((az % 360) + 360) % 360 : 315, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: day ? 0.5 : 0.35 } as any);
-    if (map.getLayer('a-water')) map.setPaintProperty('a-water', 'fill-color', mix('#cdd6da', '#2c373c', night));
-    const bg = mix(css('--m-day-bg'), css('--m-night-bg'), night);
-    map.setPaintProperty('bg', 'background-color', bg);
-    el.style.setProperty('--fade-c', bg);
-    if (map.getLayer('a-road')) map.setPaintProperty('a-road', 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
+  // Static look (no day/night): pale blue-grey like the Hitman briefing map, one fixed light from the north-west.
+  const applyLook = () => {
+    map.setLight({ anchor: 'map', position: [1.5, 315, 55], color: '#ffffff', intensity: 0.55 } as any);
+    map.setPaintProperty('bg', 'background-color', css('--m-bg'));
+    if (map.getLayer('a-water')) map.setPaintProperty('a-water', 'fill-color', css('--m-water'));
+    if (map.getLayer('a-road')) map.setPaintProperty('a-road', 'line-color', css('--m-road'));
     paintBuildings();
-    document.documentElement.style.setProperty('--night', String(night.toFixed(2)));
-    return { alt, az, night, now };
   };
-  let sunInfo = { alt: 0, az: 0, night: 0, now: new Date() };
 
 
   /** Whole-area base map from public/data/area.pmtiles (Protomaps schema, OSM data). Skipped if the file is not there yet. */
@@ -65,21 +51,31 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     if (!(await fetch(url, { method: 'HEAD' }).then((r) => r.ok, () => false))) return;
     map.addSource('area', { type: 'vector', url: 'pmtiles://' + url, attribution: '© OpenStreetMap' });
     const kinds = (a: number, b: number, c: number, d: number): any => ['match', ['get', 'kind'], 'highway', a, 'major_road', b, 'medium_road', c, d];
-    map.addLayer({ id: 'a-water', type: 'fill', source: 'area', 'source-layer': 'water', paint: { 'fill-color': '#cdd6da' } }, 'bld');
+    map.addLayer({ id: 'a-water', type: 'fill', source: 'area', 'source-layer': 'water', paint: { 'fill-color': '#bccad0' } }, 'bld');
     map.addLayer({ id: 'a-road', type: 'line', source: 'area', 'source-layer': 'roads', filter: ['!in', 'kind', 'path', 'rail', 'ferry'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, kinds(3, 2.5, 2, 1), 20, kinds(220, 150, 100, 50)] } }, 'bld');
     map.addLayer({ id: 'a-bld', type: 'fill-extrusion', source: 'area', 'source-layer': 'buildings', minzoom: LITE ? 16 : 14,
       paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['coalesce', ['get', 'height'], ['+', 6, ['%', ['to-number', ['id'], 0], 9]]], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': !LITE } }, 'bld');
-    sunInfo = applySun()!;
+    applyLook();
   }
 
+  /** Soft fade at the real edge of the map data: stacked translucent rings (a hole that shrinks) in the land colour, opaque outside. */
+  function addEdgeFade() {
+    const [w, so, e, n] = AREA, step = 0.0006, rings = 11, big = 5;
+    for (let i = 0; i < rings; i++) {
+      const d = i * step, hole = [[w + d, so + d], [e - d, so + d], [e - d, n - d], [w + d, n - d], [w + d, so + d]];
+      map.addSource('fade' + i, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[w - big, so - big], [e + big, so - big], [e + big, n + big], [w - big, n + big], [w - big, so - big]], hole.slice().reverse()] } } });
+      map.addLayer({ id: 'fade' + i, type: 'fill', source: 'fade' + i, paint: { 'fill-color': css('--m-fade'), 'fill-opacity': i === 0 ? 1 : 0.2 } });
+    }
+  }
   map.on('load', () => {
     map.addSource('bld', { type: 'geojson', data: buildings });
     addAreaTiles();
     map.addLayer({ id: 'bld', type: 'fill-extrusion', source: 'bld',
       paint: { 'fill-extrusion-color': '#c4cbce', 'fill-extrusion-height': ['get', 'height'], 'fill-extrusion-base': 0, 'fill-extrusion-opacity': 1, 'fill-extrusion-vertical-gradient': true } });
-    sunInfo = applySun()!;
+    addEdgeFade();
+    applyLook();
     drawPins();
   });
   for (const L of ['bld', 'a-bld']) map.on('click', L, (e: any) => {
@@ -89,7 +85,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   });
   map.on('mouseenter', 'bld', () => (map.getCanvas().style.cursor = 'pointer'));
   map.on('mouseleave', 'bld', () => (map.getCanvas().style.cursor = ''));
-  setInterval(() => { if (map.loaded()) sunInfo = applySun()!; }, 60_000);
+  setInterval(() => { if (map.loaded()) applyLook(); }, 60_000);
 
   function lngLat(p: Pin): [number, number] | null { return (p.building && centroid(p.building)) || (p.lng != null ? [p.lng, p.lat!] : null); }
   function drawPins() {
@@ -134,7 +130,6 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   if (prefs.lockNorth) map.touchZoomRotate.disableRotation();
   return {
     map,
-    sun: () => sunInfo,
     is3d: () => is3d,
     set3d(v: boolean) { is3d = v; map.setMaxPitch(v ? 60 : 0); map.easeTo({ pitch: v ? 55 : 0, duration: 400 }); },
     resetNorth: () => map.easeTo({ bearing: 0, duration: 400 }),

@@ -38,7 +38,6 @@
     "suggest": "Suggest a Place",
     "locDenied": "Location can't be read. Check location permission on your phone.",
     "locOut": "You are outside the map area.",
-    "sunNow": "SUNLIGHT",
     "close": "Close",
     "to2d": "Switch to 2D view",
     "to3d": "Switch to 3D view",

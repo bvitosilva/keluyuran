@@ -45,7 +45,6 @@ nav svg { display: block; margin: 0 auto 2px; }
 
 /* map view + HUD */
 #map { position: absolute; inset: 0; }
-#map::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 var(--edge-fade) calc(var(--edge-fade) * .5) var(--fade-c, var(--c-bg)); }
 .hud { position: absolute; inset: 0; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .corner { position: absolute; width: 22px; height: 22px; border: 0 solid var(--c-accent); pointer-events: none !important; opacity: .85; }
@@ -55,8 +54,6 @@ nav svg { display: block; margin: 0 auto 2px; }
 .corner.br { bottom: 10px; right: 10px; border-bottom-width: 2px; border-right-width: 2px; }
 .hud .tl-info { position: absolute; top: calc(env(safe-area-inset-top) + 18px); left: 20px; display: grid; gap: 4px; pointer-events: none; }
 .hud .tr-info { position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 20px; text-align: right; display: grid; gap: 4px; pointer-events: none; }
-.sunbar { height: 4px; width: 110px; background: rgba(255,255,255,.7); position: relative; margin-left: auto; }
-.sunbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-accent); }
 .hud .bl-btns { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 10px; }
 .hud .br-btns { position: absolute; right: 18px; bottom: 18px; }
 .sq { width: var(--btn-h); height: var(--btn-h); display: grid; place-items: center; padding: 0; background: var(--c-label-bg); color: #fff; border: 0; border-radius: var(--radius-btn); }

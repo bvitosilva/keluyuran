@@ -15,7 +15,6 @@
   --c-accent: #d3202a;      /* selected-place red */
   --c-label-bg: #0c0e0f;    /* black label boxes */
   --label-bg-alpha: 50%;    /* district label backdrop opacity (admin-editable later) */
-  --edge-fade: 90px;        /* soft fade at the map border */
   --c-label-text: #ffffff;
   --radius: 2px;
   --radius-btn: 2px;
@@ -25,12 +24,10 @@
   --nav-h: 58px;
   --wallpaper: linear-gradient(180deg, #e8ecee 0%, #cdd4d7 100%);
   /* map colors (read by src/map/mapTheme.ts) */
-  --m-day-bg: #dfe4e6;
-  --m-night-bg: #1b2124;
-  --m-day-bld: #d3d9dc;
-  --m-night-bld: #596267;
-  --m-road-day: #f4f6f7;
-  --m-road-night: #2a3236;
-  --m-park-day: #d3dadc;
-  --m-park-night: #232b2f;
+  --m-bg: #d6dfe3;          /* land (pale blue-grey, Hitman briefing look) */
+  --m-water: #bccad0;
+  --m-bld: #c4cdd1;         /* hand-made unit boxes */
+  --m-bld-area: #c9d1d4;    /* OSM buildings */
+  --m-road: #eef2f4;
+  --m-fade: #d6dfe3;        /* map-edge fade colour, = land */
 }
