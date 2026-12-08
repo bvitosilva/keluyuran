@@ -1,0 +1,32 @@
+name: Ambil peta (PMTiles)
+# Cuts the Gading Serpong / BSD area out of the daily Protomaps planet build (OpenStreetMap data, ODbL).
+on:
+  workflow_dispatch:
+    inputs:
+      bbox: { description: 'west,south,east,north', default: '106.600,-6.310,106.665,-6.235' }
+permissions: { contents: write }
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download go-pmtiles
+        run: |
+          gh release download --repo protomaps/go-pmtiles --pattern '*Linux_x86_64.tar.gz' -O pm.tgz
+          tar xzf pm.tgz pmtiles
+        env: { GH_TOKEN: '${{ github.token }}' }
+      - name: Extract area
+        run: |
+          for i in 1 2 3 4 5 6 7; do
+            d=$(date -u -d "-$i day" +%Y%m%d)
+            if curl -sfI "https://build.protomaps.com/$d.pmtiles" >/dev/null; then
+              ./pmtiles extract "https://build.protomaps.com/$d.pmtiles" public/data/area.pmtiles --bbox="${{ inputs.bbox }}" --maxzoom=15 && echo "build $d" && break
+            fi
+          done
+          ls -la public/data
+      - name: Commit
+        run: |
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git add public/data/area.pmtiles
+          git diff --cached --quiet || git commit -m "Peta PMTiles (c) OpenStreetMap contributors"
+          git push
