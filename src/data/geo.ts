@@ -18,36 +18,6 @@ function rect(o: Origin, x: number, y: number, w: number, d: number): [number, n
   const p = (dx: number, dy: number): [number, number] => [o.lng + dx * mLng(o.lat), o.lat + dy * M_LAT];
   return [p(x, y), p(x + w, y), p(x + w, y + d), p(x, y + d), p(x, y)];
 }
-const line = (o: Origin, pts: [number, number][]): [number, number][] =>
-  pts.map(([x, y]) => [o.lng + x * mLng(o.lat), o.lat + y * M_LAT]);
-
-type Unit = { id: string; unit: string; w: number };
-
-/** One row of ruko units, unit list ordered west -> east, footprint grows north from y0. Random height per id. */
-function row(o: Origin, x0: number, y0: number, depth: number, units: Unit[], hMin: number, hMax: number, tag: string): Feature<Polygon>[] {
-  let x = x0;
-  return units.map((u) => {
-    const f: Feature<Polygon> = {
-      type: 'Feature',
-      properties: { id: u.id, unit: u.unit, height: Math.round(hMin + hash(u.id) * (hMax - hMin)), kind: tag },
-      geometry: { type: 'Polygon', coordinates: [rect(o, x, y0, u.w - 0.3, depth)] },
-    };
-    x += u.w;
-    return f;
-  });
-}
-
-const nums = (list: number[], prefix: string, w: (n: number, i: number, a: number[]) => number): Unit[] =>
-  list.map((n, i, a) => ({ id: `${prefix}-${n}`, unit: String(n), w: w(n, i, a) }));
-
-// ---- Maggiore Vibes, Blok AC: units 1-3, 5-12, 15-22 (19 units), unit 1 at the EAST end (boulevard corner). ----
-// Not located yet: placed inside the owner's Maggiore span (east of Junction) as a stand-in.
-const MAG: Origin = { lng: 106.6395, lat: -6.2737 };
-const magUnits = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22];
-// drawn west->east, so reverse. corners (1 and 22) are 5 m wide, others 4.5 m.
-const magWE = [...magUnits].reverse();
-const magRow = row(MAG, -92, 0, 15, nums(magWE, 'maggiore-ac', (n) => (n === 1 || n === 22 ? 5 : 4.5)), 7, 14, 'poi');
-
 
 // ---- Maggiore Junction (from the developer's site plan, 2026-12-08). Local metres, x east, y north, origin ~ south-west of Blok Q. ----
 // Coordinates of the origin are a GUESS (no map data); unit numbers, sizes and arrangement follow the brochure site plan.
@@ -140,7 +110,7 @@ const signature: Feature<Polygon>[] = [
 ];
 export const buildings: FeatureCollection<Polygon> = {
   type: 'FeatureCollection',
-  features: [...junction, ...signature, ...magRow],
+  features: [...junction, ...signature],
 };
 
 
@@ -163,16 +133,14 @@ export const osmBuildings: FeatureCollection<Polygon> = {
   type: 'FeatureCollection',
   features: osmUniq.filter((f) => f.properties!.kind === 'building').map((f) => ({
     type: 'Feature', geometry: f.geometry,
-    properties: { id: f.properties!.osm, height: f.properties!.height ?? (f.properties!.levels ? f.properties!.levels * 3.5 : 6 + hash(f.properties!.osm) * 8), kind: 'osm' },
+    properties: { id: f.properties!.osm, height: f.properties!.h ?? 6 + hash(f.properties!.osm) * 8, kind: 'osm' },
   })),
 };
-const hw: Record<string, number> = { motorway: 20, trunk: 18, primary: 16, secondary: 13, tertiary: 11, residential: 7, unclassified: 7, service: 4, living_street: 5, footway: 1.5, path: 1, pedestrian: 3, cycleway: 1.5, track: 3 };
+const hw: Record<string, number> = { motorway: 20, trunk: 18, primary: 16, secondary: 13, tertiary: 11, residential: 7, unclassified: 7, service: 4, living_street: 5, pedestrian: 3 };
 export const osmRoads: FeatureCollection<LineString> = {
   type: 'FeatureCollection',
-  features: osmUniq.filter((f) => f.properties!.kind === 'road' && !['footway', 'path', 'steps', 'cycleway', 'track'].includes(f.properties!.highway)).map((f) => ({
-    type: 'Feature', geometry: f.geometry, properties: { name: f.properties!.name, w: hw[f.properties!.highway] ?? 5 },
+  features: osmUniq.filter((f) => f.properties!.kind === 'road').map((f) => ({
+    type: 'Feature', geometry: f.geometry, properties: { w: hw[f.properties!.hw] ?? 5 },
   })),
 };
 
-/** Roads come from OpenStreetMap (osmRoads); the hand-drawn ones were removed. */
-export const roads: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };

@@ -59,7 +59,7 @@ nav svg { display: block; margin: 0 auto 2px; }
 .hud .bl-btns { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 10px; }
 .hud .br-btns { position: absolute; right: 18px; bottom: 18px; }
 .sq { width: var(--btn-h); height: var(--btn-h); display: grid; place-items: center; padding: 0; background: var(--c-label-bg); color: #fff; border: 0; border-radius: var(--radius-btn); }
-.toast { position: absolute; left: 50%; transform: translateX(-50%); bottom: 84px; background: var(--c-label-bg); color: #fff; padding: 8px 12px; font-size: 13px; z-index: 5; max-width: 80%; text-align: center; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; background: var(--c-label-bg); color: #fff; padding: 8px 12px; font-size: 13px; z-index: 5; max-width: 80%; text-align: center; z-index: 70; }
 .pin { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--c-label-bg); background: var(--c-surface); color: var(--c-label-bg); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
 .pin svg { transform: rotate(45deg); }
 .pin-mine { background: var(--c-label-bg); color: #fff; }

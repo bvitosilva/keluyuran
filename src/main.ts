@@ -49,7 +49,7 @@ const refreshPins = () => mapApi.setPins(allPlaces().map(pinOf));
 refreshPins();
 
 function toast(msg: string) {
-  const e = document.createElement('div'); e.className = 'toast'; e.textContent = msg; $('#v-peta').appendChild(e); setTimeout(() => e.remove(), 3500);
+  const e = document.createElement('div'); e.className = 'toast'; e.textContent = msg; document.body.appendChild(e); setTimeout(() => e.remove(), 3000);
 }
 $('#b-locate').onclick = () => mapApi.locate(() => {}, (w) => toast(w === 'denied' ? t('map.locDenied') : t('map.locOut')));
 $('#b-suggest').onclick = () => mailFlow('suggest');
@@ -143,14 +143,13 @@ function renderSettings() {
   <p class="hud-text" style="text-align:center">Keluyuran · v0.1 pratinjau · ${t('app.tagline')}</p></div>`;
   $('#contact', v).onclick = () => mailFlow('contact');
   if (!isApp) return;
-  $('#unsave', v).onclick = () => { store.setUsername($<HTMLInputElement>('#un', v).value); tickHud(); toast0(v, t('settings.save') + ' ✓'); };
+  $('#unsave', v).onclick = () => { store.setUsername($<HTMLInputElement>('#un', v).value); tickHud(); toast(t('settings.save') + ' ✓'); };
   v.querySelectorAll('.card').forEach((c) => ((c as HTMLElement).onclick = () => { sheetOpenFromLib = false; go('peta'); setTimeout(() => openPlace((c as HTMLElement).dataset.id!), 150); }));
   $('#addmine', v).onclick = () => addMineModal();
   $('#exp', v).onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([store.exportJson()], { type: 'application/json' })); a.download = 'keluyuran-data.json'; a.click(); };
   const f = $<HTMLInputElement>('#impf', v); $('#imp', v).onclick = () => f.click();
-  f.onchange = async () => { const ok = store.importJson(await f.files![0].text()); toast0(v, ok ? t('settings.imported') : t('settings.importFail')); refreshPins(); renderSettings(); };
+  f.onchange = async () => { const ok = store.importJson(await f.files![0].text()); toast(ok ? t('settings.imported') : t('settings.importFail')); refreshPins(); renderSettings(); };
 }
-function toast0(v: HTMLElement, msg: string) { const e = document.createElement('div'); e.className = 'toast'; e.style.position = 'fixed'; e.textContent = msg; document.body.appendChild(e); setTimeout(() => e.remove(), 2500); }
 
 // ---------- modals ----------
 function modal(html: string): HTMLElement {

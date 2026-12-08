@@ -22,16 +22,16 @@ for (const [name, [s, w, n, e]] of Object.entries(AREAS)) {
   const features = [];
   for (const el of j.elements) {
     if (el.type !== 'way' || !el.geometry) continue;
-    const coords = el.geometry.map((p) => [+p.lon.toFixed(7), +p.lat.toFixed(7)]);
+    const coords = el.geometry.map((p) => [+p.lon.toFixed(6), +p.lat.toFixed(6)]);
     const t = el.tags || {};
     if (t.building) {
       if (coords.length < 4) continue;
       const ring = coords[0][0] === coords.at(-1)[0] && coords[0][1] === coords.at(-1)[1] ? coords : [...coords, coords[0]];
-      features.push({ type: 'Feature', properties: { osm: `way/${el.id}`, kind: 'building', levels: t['building:levels'] ? +t['building:levels'] : null, height: t.height ? +t.height : null, name: t.name || null, shop: t.shop || t.amenity || null }, geometry: { type: 'Polygon', coordinates: [ring] } });
-    } else if (t.highway) {
-      features.push({ type: 'Feature', properties: { osm: `way/${el.id}`, kind: 'road', highway: t.highway, name: t.name || null, lanes: t.lanes ? +t.lanes : null }, geometry: { type: 'LineString', coordinates: coords } });
+      features.push({ type: 'Feature', properties: { osm: `way/${el.id}`, kind: 'building', ...(t.height || t['building:levels'] ? { h: t.height ? +t.height : +t['building:levels'] * 3.5 } : {}) }, geometry: { type: 'Polygon', coordinates: [ring] } });
+    } else if (t.highway && !['footway', 'path', 'steps', 'cycleway', 'track'].includes(t.highway)) {
+      features.push({ type: 'Feature', properties: { osm: `way/${el.id}`, kind: 'road', hw: t.highway }, geometry: { type: 'LineString', coordinates: coords } });
     }
   }
-  writeFileSync(`src/data/osm/${name}.json`, JSON.stringify({ type: 'FeatureCollection', fetched: new Date().toISOString(), bbox: [s, w, n, e], features }));
+  writeFileSync(`src/data/osm/${name}.json`, JSON.stringify({ type: 'FeatureCollection', features }));
   console.log(name, features.length, 'features');
 }
