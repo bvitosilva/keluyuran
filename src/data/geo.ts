@@ -19,6 +19,10 @@ function rect(o: Origin, x: number, y: number, w: number, d: number): [number, n
 const line = (o: Origin, pts: [number, number][]): [number, number][] =>
   pts.map(([x, y]) => [o.lng + x * mLng(o.lat), o.lat + y * M_LAT]);
 
+const road = (o: Origin, pts: [number, number][], name: string, w: number): Feature<LineString> => ({
+  type: 'Feature', properties: { name, w }, geometry: { type: 'LineString', coordinates: line(o, pts) },
+});
+
 type Unit = { id: string; unit: string; w: number };
 
 /** One row of ruko units, unit list ordered west -> east, footprint grows north from y0. Random height per id. */
@@ -50,6 +54,63 @@ const ANI: Origin = { lng: 106.6262, lat: -6.2470 };
 const aniA = row(ANI, -30, 14, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-a', () => 5.5), 7, 16, 'poi');
 const aniB = row(ANI, -30, -30, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-b', () => 5.5), 7, 16, 'poi');
 
+// ---- Maggiore Junction (from the developer's site plan, 2026-12-08). Local metres, x east, y north, origin ~ south-west of Blok Q. ----
+// Coordinates of the origin are a GUESS (no map data); unit numbers, sizes and arrangement follow the brochure site plan.
+const JUN: Origin = { lng: 106.6236, lat: -6.2598 };
+const box = (o: Origin, id: string, unit: string, x: number, y: number, w: number, d: number, hMin: number, hMax: number, kind = 'poi'): Feature<Polygon> => ({
+  type: 'Feature', properties: { id, unit, height: Math.round(hMin + hash(id) * (hMax - hMin)), kind },
+  geometry: { type: 'Polygon', coordinates: [rect(o, x, y, w - 0.3, d - 0.3)] },
+});
+/** A run of units along x (horizontal) or y (vertical, listed top->bottom). */
+function run(prefix: string, list: [string, number][], x: number, y: number, depth: number, vertical: boolean, h: [number, number]): Feature<Polygon>[] {
+  const out: Feature<Polygon>[] = []; let c = vertical ? y : x;
+  for (const [n, w] of list) {
+    if (vertical) { c -= w; out.push(box(JUN, `${prefix}-${n}`, n, x, c, depth, w, h[0], h[1])); }
+    else { out.push(box(JUN, `${prefix}-${n}`, n, c, y, w, depth, h[0], h[1])); c += w; }
+  }
+  return out;
+}
+const u = (nums: string[], w: number): [string, number][] => nums.map((n) => [n, w]);
+function centerBlock(letter: string, x0: number, depth: number, cap: number[]): Feature<Polygon>[] {
+  const p = `junction-${letter}`;
+  const W = [22, 23, 25, 26, 27, 28, 29, 30], E = [16, 15, 12, 11, 10, 9, 8, 7].map(String);
+  return [
+    ...run(p, [['21', cap[0]], ['20', 5.5], ['19', 5.5], ['18', cap[1]], ['17', cap[0]]], x0, 47, 11, false, [10, 16]),
+    ...run(p, u(W.map(String), 4.5), x0, 47, depth, true, [10, 16]),
+    ...run(p, u(E, 4.5), x0 + depth, 47, depth, true, [10, 16]),
+    ...run(p, [['1', cap[0]], ['2', 5.5], ['3', 5.5], ['5', cap[1]], ['6', cap[0]]], x0, 0, 11, false, [10, 16]),
+  ];
+}
+const junction: Feature<Polygon>[] = [
+  ...centerBlock('q', 0, 15, [6.5, 5]),
+  ...centerBlock('r', 47.5, 14, [6.5, 5]),
+  ...centerBlock('s', 95, 14, [6.5, 5]),
+  // Blok T (north-east): two back-to-back rows
+  ...run('junction-t', [['10', 6.5], ...u(['9', '8', '7', '6', '5', '3', '2'], 4.5), ['1', 6.5]], 80, 93, 17, false, [10, 16]),
+  ...run('junction-t', [...u(['11', '12', '15', '16', '17', '18', '19'], 4.5), ['20', 6.5]], 86, 75, 15, false, [10, 16]),
+  // Blok O (west column, faces east) and its Business Loft (approximate sizes)
+  ...run('junction-o', [['21', 5], ...u(['20', '19', '18', '17', '16', '15', '12', '11', '10', '9'], 4.5), ['8', 5], ...u(['7', '6', '5', '3', '2', '1'], 4.5)], -32, 58, 12, true, [10, 16]),
+  ...run('junction-o-loft', u(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'], 82 / 12), -54, 58, 22, true, [14, 22]),
+  // Blok P (south row) and its Business Loft (approximate sizes)
+  ...run('junction-p', [['1', 5.5], ...u(['2', '3', '5', '6', '7', '8', '9', '10', '11', '12', '15', '16', '17'], 4.5)], 0, -38, 12, false, [10, 16]),
+  ...run('junction-p', [['18', 5], ...u(['19', '20', '21', '22', '23', '25', '26', '27', '28'], 4.5), ['29', 6.5]], 71.5, -38, 12, false, [10, 16]),
+  ...run('junction-p-loft', u(['15', '16', '17', '18', '19', '20', '21', '22', '23', '25'], 10.5), 1.6, -56, 18, false, [14, 22]),
+  ...run('junction-p-loft', [['26', 10.5]], 115.5, -56, 18, false, [14, 22]),
+  // Blok U: two anchor tenants
+  box(JUN, 'junction-u-1', '1', -48, 78, 40, 32, 9, 10),
+  box(JUN, 'junction-u-2', '2', -3, 78, 60, 32, 9, 10),
+];
+const junRoads: Feature<LineString>[] = [
+  road(JUN, [[-80, -140], [-80, 220]], 'Jl. Boulevard Gading Serpong', 36),
+  road(JUN, [[-80, -80], [220, -80]], 'Jl. Maggiore Boulevard', 30),
+  road(JUN, [[-80, 148], [220, 148]], 'Jl. Maggiore Grande', 20),
+  road(JUN, [[38.75, -80], [38.75, 148]], 'Jl. Dalam 1', 17),
+  road(JUN, [[86, -26], [86, 148]], 'Jl. Dalam 2', 17),
+  road(JUN, [[-10, -26], [-10, 148]], 'Jl. Dalam 0', 17),
+  road(JUN, [[-80, 66.5], [140, 66.5]], 'Jl. Maggiore Junction', 17),
+  road(JUN, [[-10, -13], [140, -13]], 'Jl. Dalam Selatan', 17),
+];
+
 // ---- Scenery: non-POI buildings so the map reads like a city ----
 function scenery(): Feature<Polygon>[] {
   const out: Feature<Polygon>[] = [];
@@ -66,15 +127,13 @@ function scenery(): Feature<Polygon>[] {
 
 export const buildings: FeatureCollection<Polygon> = {
   type: 'FeatureCollection',
-  features: [...magRow, ...aniA, ...aniB, ...scenery()],
+  features: [...junction, ...magRow, ...aniA, ...aniB, ...scenery()],
 };
 
-const road = (o: Origin, pts: [number, number][], name: string, w: number): Feature<LineString> => ({
-  type: 'Feature', properties: { name, w }, geometry: { type: 'LineString', coordinates: line(o, pts) },
-});
 export const roads: FeatureCollection<LineString> = {
   type: 'FeatureCollection',
   features: [
+    ...junRoads,
     road(MAG, [[-260, -13], [140, -13]], 'Jl. Milano Raya', 16),
     road(MAG, [[18, -300], [18, 320]], 'Boulevard Gading Serpong', 30),
     road(MAG, [[-260, 40], [140, 40]], 'Jl. Contoh Utara', 10),
@@ -84,7 +143,7 @@ export const roads: FeatureCollection<LineString> = {
   ],
 };
 
-export const MAGGIORE_CENTER: [number, number] = [MAG.lng - 40 * mLng(MAG.lat), MAG.lat + 5 * M_LAT];
+export const MAGGIORE_CENTER: [number, number] = [JUN.lng + 45 * mLng(JUN.lat), JUN.lat + 25 * M_LAT];
 export const ANIVA_CENTER: [number, number] = [ANI.lng, ANI.lat];
 
 /** Centroid of a building by id (for pins). */
