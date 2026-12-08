@@ -45,6 +45,7 @@ nav svg { display: block; margin: 0 auto 2px; }
 
 /* map view + HUD */
 #map { position: absolute; inset: 0; }
+#map::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; box-shadow: inset 0 0 var(--edge-fade) calc(var(--edge-fade) * .5) var(--fade-c, var(--c-bg)); }
 .hud { position: absolute; inset: 0; pointer-events: none; }
 .hud > * { pointer-events: auto; }
 .corner { position: absolute; width: 22px; height: 22px; border: 0 solid var(--c-accent); pointer-events: none !important; opacity: .85; }
@@ -131,6 +132,6 @@ details.group { padding: 0; } details.group > summary { padding: 12px; } details
 
 /* district names (zoomed out) */
 .district { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; transition: opacity .25s; }
-.district b { background: var(--c-label-bg); color: var(--c-label-text); font-weight: 800; font-size: 15px; letter-spacing: .28em; text-transform: uppercase; padding: 5px 10px 5px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.district b { background: color-mix(in srgb, var(--c-label-bg) var(--label-bg-alpha), transparent); color: var(--c-label-text); font-weight: 800; font-size: 15px; letter-spacing: .28em; text-transform: uppercase; padding: 5px 10px 5px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .district i { width: 2px; height: 14px; background: var(--c-accent); }
 .district.hide { opacity: 0; pointer-events: none; }

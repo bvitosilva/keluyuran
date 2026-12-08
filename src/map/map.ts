@@ -22,9 +22,9 @@ const mix = (a: string, b: string, t: number) => { const x = hex(a), y = hex(b);
 
 export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   const map = new maplibregl.Map({
-    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: prefs.lockNorth ? 0 : -20, minZoom: 12, maxZoom: 19.5, fadeDuration: 0, pixelRatio: LITE ? 1 : window.devicePixelRatio, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
+    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: 0, minZoom: 12, maxZoom: 19.5, fadeDuration: 0, pixelRatio: LITE ? 1 : window.devicePixelRatio, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
     style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe4e6' } }] },
-    attributionControl: false, dragRotate: !prefs.lockNorth, touchPitch: true,
+    attributionControl: false, dragRotate: false, touchPitch: true,
   });
   if (new URLSearchParams(location.search).get('debug')) (window as any).__map = map;
   let selectedBuilding = '';
@@ -48,7 +48,9 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     const polar = day ? Math.min(75, Math.max(25, 90 - alt)) : 60;
     map.setLight({ anchor: 'map', position: [1.5, day ? ((az % 360) + 360) % 360 : 315, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: day ? 0.5 : 0.35 } as any);
     if (map.getLayer('a-water')) map.setPaintProperty('a-water', 'fill-color', mix('#cdd6da', '#2c373c', night));
-    map.setPaintProperty('bg', 'background-color', mix(css('--m-day-bg'), css('--m-night-bg'), night));
+    const bg = mix(css('--m-day-bg'), css('--m-night-bg'), night);
+    map.setPaintProperty('bg', 'background-color', bg);
+    el.style.setProperty('--fade-c', bg);
     if (map.getLayer('a-road')) map.setPaintProperty('a-road', 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
     paintBuildings();
     document.documentElement.style.setProperty('--night', String(night.toFixed(2)));
@@ -113,9 +115,22 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   let is3d = true;
   let userDot: maplibregl.Marker | null = null;
   const lock = (on: boolean) => {
-    if (on) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.easeTo({ bearing: 0, duration: 400 }); }
-    else { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); }
+    locked = on;
+    if (on) { map.touchZoomRotate.disableRotation(); map.easeTo({ bearing: 0, duration: 400 }); }
+    else map.touchZoomRotate.enableRotation();
   };
+  // Own right-drag orbit (MapLibre's turns the wrong way for the owner): left-right inverted, up-down as usual.
+  let locked = prefs.lockNorth, orbit: { x: number; y: number } | null = null;
+  const cv = map.getCanvasContainer();
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  cv.addEventListener('mousedown', (e) => { if (e.button === 2 || (e.button === 0 && e.ctrlKey)) { orbit = { x: e.clientX, y: e.clientY }; e.preventDefault(); } });
+  window.addEventListener('mouseup', () => { orbit = null; });
+  window.addEventListener('mousemove', (e) => {
+    if (!orbit) return;
+    const dx = e.clientX - orbit.x, dy = e.clientY - orbit.y; orbit = { x: e.clientX, y: e.clientY };
+    if (!locked) map.setBearing(map.getBearing() - dx * 0.5);
+    if (is3d) map.setPitch(Math.max(0, Math.min(60, map.getPitch() - dy * 0.5)));
+  });
   if (prefs.lockNorth) map.touchZoomRotate.disableRotation();
   return {
     map,

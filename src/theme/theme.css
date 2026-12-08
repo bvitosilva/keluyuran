@@ -14,6 +14,8 @@
   --c-line: #aab3b7;
   --c-accent: #d3202a;      /* selected-place red */
   --c-label-bg: #0c0e0f;    /* black label boxes */
+  --label-bg-alpha: 50%;    /* district label backdrop opacity (admin-editable later) */
+  --edge-fade: 90px;        /* soft fade at the map border */
   --c-label-text: #ffffff;
   --radius: 2px;
   --radius-btn: 2px;
