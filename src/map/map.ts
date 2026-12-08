@@ -12,6 +12,7 @@ const AREA = [area.west, area.south, area.east, area.north]; // same file feeds 
 import { buildings, centroid, MAGGIORE_CENTER } from '../data/geo';
 import { sunNow } from '../lib/sun';
 import { icon } from './icons';
+import { prefs } from '../lib/prefs';
 
 export type Pin = { id: string; name: string; category: string; building?: string; lng?: number; lat?: number; mine?: boolean };
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -20,9 +21,9 @@ const mix = (a: string, b: string, t: number) => { const x = hex(a), y = hex(b);
 
 export function createMap(el: HTMLElement, onPick: (id: string) => void) {
   const map = new maplibregl.Map({
-    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: -20, minZoom: 12, maxZoom: 19.5, fadeDuration: 0, pixelRatio: LITE ? 1 : window.devicePixelRatio, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
+    container: el, center: MAGGIORE_CENTER, zoom: 17.2, pitch: 55, bearing: prefs.lockNorth ? 0 : -20, minZoom: 12, maxZoom: 19.5, fadeDuration: 0, pixelRatio: LITE ? 1 : window.devicePixelRatio, maxBounds: [[AREA[0], AREA[1]], [AREA[2], AREA[3]]],
     style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe4e6' } }] },
-    attributionControl: false, dragRotate: true, touchPitch: true,
+    attributionControl: false, dragRotate: !prefs.lockNorth, touchPitch: true,
   });
   if (new URLSearchParams(location.search).get('debug')) (window as any).__map = map;
   let selectedBuilding = '';
@@ -58,10 +59,10 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     if (!(await fetch(url, { method: 'HEAD' }).then((r) => r.ok, () => false))) return;
     map.addSource('area', { type: 'vector', url: 'pmtiles://' + url, attribution: '© OpenStreetMap' });
     const kinds = (a: number, b: number, c: number, d: number): any => ['match', ['get', 'kind'], 'highway', a, 'major_road', b, 'medium_road', c, d];
-    map.addLayer({ id: 'a-water', type: 'fill', source: 'area', 'source-layer': 'water', paint: { 'fill-color': '#cdd6da' } });
+    map.addLayer({ id: 'a-water', type: 'fill', source: 'area', 'source-layer': 'water', paint: { 'fill-color': '#cdd6da' } }, 'bld');
     map.addLayer({ id: 'a-road', type: 'line', source: 'area', 'source-layer': 'roads', filter: ['!in', 'kind', 'path', 'rail', 'ferry'],
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, kinds(3, 2.5, 2, 1), 20, kinds(220, 150, 100, 50)] } });
+      paint: { 'line-color': '#f4f6f7', 'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, kinds(3, 2.5, 2, 1), 20, kinds(220, 150, 100, 50)] } }, 'bld');
     map.addLayer({ id: 'a-bld', type: 'fill-extrusion', source: 'area', 'source-layer': 'buildings', minzoom: LITE ? 16 : 14,
       paint: { 'fill-extrusion-color': '#c9d0d3', 'fill-extrusion-height': ['coalesce', ['get', 'height'], ['+', 6, ['%', ['to-number', ['id'], 0], 9]]], 'fill-extrusion-base': 0, 'fill-extrusion-vertical-gradient': !LITE } }, 'bld');
     sunInfo = applySun()!;
@@ -97,10 +98,20 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     }
   }
 
+  let is3d = true;
   let userDot: maplibregl.Marker | null = null;
+  const lock = (on: boolean) => {
+    if (on) { map.dragRotate.disable(); map.touchZoomRotate.disableRotation(); map.easeTo({ bearing: 0, duration: 400 }); }
+    else { map.dragRotate.enable(); map.touchZoomRotate.enableRotation(); }
+  };
+  if (prefs.lockNorth) map.touchZoomRotate.disableRotation();
   return {
     map,
     sun: () => sunInfo,
+    is3d: () => is3d,
+    set3d(v: boolean) { is3d = v; map.setMaxPitch(v ? 60 : 0); map.easeTo({ pitch: v ? 55 : 0, duration: 400 }); },
+    resetNorth: () => map.easeTo({ bearing: 0, duration: 400 }),
+    setLock: lock,
     setPins(p: Pin[]) { pinData = p; if (map.loaded()) drawPins(); },
     select(p: Pin | null) {
       diamond?.remove(); diamond = null;
@@ -111,7 +122,7 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
       const d = document.createElement('div'); d.className = 'diamond';
       d.innerHTML = '<svg width="54" height="54" viewBox="0 0 54 54"><rect x="12" y="12" width="30" height="30" transform="rotate(45 27 27)" fill="none" stroke="currentColor" stroke-width="2"/><rect x="21" y="21" width="12" height="12" transform="rotate(45 27 27)" fill="none" stroke="currentColor" stroke-width="1.500"/><circle cx="27" cy="27" r="2.500" fill="currentColor"/></svg>';
       diamond = new maplibregl.Marker({ element: d, anchor: 'center' }).setLngLat(ll).addTo(map);
-      map.flyTo({ center: ll, zoom: Math.max(map.getZoom(), 18.2), pitch: 58, duration: 900, offset: [0, -110] });
+      map.flyTo({ center: ll, zoom: Math.max(map.getZoom(), 18.2), pitch: is3d ? 58 : 0, duration: 900, offset: [0, -110] });
     },
     center: () => map.getCenter(),
     resize: () => map.resize(),

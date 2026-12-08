@@ -111,3 +111,20 @@ summary { font-weight: 700; cursor: pointer; } details p { margin: 8px 0 0; colo
 .err { color: var(--c-accent); font-size: 13px; margin-top: 6px; }
 .hp { position: absolute; left: -9999px; }
 @media (min-width: 760px) { .modal { place-items: center; } .modal .box { width: 460px; } .sheet { left: auto; right: 16px; width: 400px; } .view > .pad, .onb .slides { max-width: 720px; margin-left: auto; margin-right: auto; } }
+
+/* stacked buttons bottom-right, compass, switch, segmented control */
+.hud .br-btns { display: grid; gap: 8px; }
+.sq { font-weight: 800; font-size: 13px; letter-spacing: .05em; }
+#needle { transition: transform .05s linear; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--c-text); border-radius: 999px; overflow: hidden; background: var(--c-surface); }
+.seg button { border: 0; background: none; padding: 11px 8px; font-weight: 700; }
+.seg button.on { background: var(--c-label-bg); color: #fff; }
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 14px; background: var(--c-surface); border: 1px solid var(--c-line); padding: 12px; border-radius: var(--radius); font-weight: 600; }
+.switch small { display: block; font-weight: 400; color: var(--c-muted); margin-top: 2px; }
+.switch input { position: absolute; opacity: 0; }
+.switch i { flex: none; width: 51px; height: 31px; border-radius: 999px; background: var(--c-line); position: relative; transition: background .2s; }
+.switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); transition: transform .2s; }
+.switch input:checked + i { background: var(--c-accent); }
+.switch input:checked + i::after { transform: translateX(20px); }
+.switch input:focus-visible + i { outline: 2px solid var(--c-text); outline-offset: 2px; }
+details.group { padding: 0; } details.group > summary { padding: 12px; } details.group > details { margin: 0 8px 8px; background: var(--c-surface-2); }

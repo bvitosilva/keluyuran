@@ -1,5 +1,8 @@
 import id from '../i18n/id.json';
-export const L: any = id;
+import en from '../i18n/en.json';
+import { prefs } from './prefs';
+export const L: any = prefs.lang === 'en' ? en : id;
+document.documentElement.lang = prefs.lang;
 export function t(path: string, vars: Record<string, string | number> = {}): string {
   let v: any = path.split('.').reduce((o, k) => (o == null ? o : o[k]), L);
   if (typeof v !== 'string') return path;

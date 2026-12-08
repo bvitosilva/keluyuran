@@ -65,3 +65,10 @@ describe('block sheets', () => {
     for (const pl of places as any[]) if (pl.building && !pl.building.startsWith('way/')) expect(centroid(pl.building), pl.id).not.toBeNull();
   });
 });
+
+import idj from '../i18n/id.json';
+import enj from '../i18n/en.json';
+describe('i18n', () => {
+  const keys = (o: any, p = ''): string[] => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? keys(v, p + k + '.') : [p + k]));
+  it('English has exactly the same keys as Indonesian', () => expect(keys(enj).sort()).toEqual(keys(idj).sort()));
+});

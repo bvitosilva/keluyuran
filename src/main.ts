@@ -1,6 +1,7 @@
 import './styles.css';
 import { L, t } from './lib/i18n';
 import { isApp } from './lib/platform';
+import { prefs, setLang, setLockNorth } from './lib/prefs';
 import { store, type MyPlace } from './lib/store';
 import { isOpen, hoursFor, jakartaNow } from './lib/hours';
 import { createMap } from './map/map';
@@ -27,7 +28,11 @@ app.innerHTML = `
       <div class="tl-info"><span class="label">Keluyuran</span><span class="hud-text" id="hud-user"></span></div>
       <div class="tr-info"><span class="hud-text">${t('map.sunNow')}</span><div class="sunbar"><i id="sunfill"></i></div><span class="hud-text" id="hud-clock"></span></div>
       <div class="bl-btns"><button class="btn primary" id="b-suggest">${t('map.suggest')}</button></div>
-      <div class="br-btns"><button class="sq" id="b-locate" aria-label="${t('map.center')}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button></div>
+      <div class="br-btns">
+        <button class="sq" id="b-compass" aria-label="${t('map.compass')}"><svg id="needle" width="26" height="26" viewBox="0 0 26 26"><path d="M13 2l5 11H8z" fill="#d3202a"/><path d="M13 24l-5-11h10z" fill="#fff"/><circle cx="13" cy="13" r="1.6" fill="#0c0e0f"/></svg></button>
+        <button class="sq" id="b-3d" aria-pressed="true" aria-label="${t('map.to2d')}">3D</button>
+        <button class="sq" id="b-locate" aria-label="${t('map.center')}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+      </div>
     </div>
   </section>
   <section class="view" id="v-pengaturan"></section>
@@ -41,6 +46,10 @@ const mapApi = createMap($('#map'), (id) => openPlace(id));
 const refreshPins = () => mapApi.setPins(allPlaces().map(pinOf));
 refreshPins();
 
+const b3d = $('#b-3d');
+b3d.onclick = () => { const v = !mapApi.is3d(); mapApi.set3d(v); b3d.textContent = v ? '3D' : '2D'; b3d.setAttribute('aria-pressed', String(v)); b3d.setAttribute('aria-label', t(v ? 'map.to2d' : 'map.to3d')); };
+$('#b-compass').onclick = () => mapApi.resetNorth();
+mapApi.map.on('rotate', () => { $('#needle').style.transform = `rotate(${-mapApi.map.getBearing()}deg)`; });
 $('#b-locate').onclick = () => mapApi.locate(() => {}, (w) => toast(w === 'denied' ? t('map.locDenied') : t('map.locOut')));
 $('#b-suggest').onclick = () => mailFlow('suggest');
 
@@ -123,15 +132,19 @@ const fromLibBtn = (p: Place) => (current === 'pustaka' ? `<button class="btn pr
 function renderSettings() {
   const v = $('#v-pengaturan'); const s = store.get();
   v.innerHTML = `<div class="pad"><h1 class="title">${t('settings.title')}</h1>
+  <div class="sec"><h3>${t('settings.language')}</h3><div class="seg" role="group"><button data-l="id" class="${prefs.lang === 'id' ? 'on' : ''}">Bahasa Indonesia</button><button data-l="en" class="${prefs.lang === 'en' ? 'on' : ''}">English</button></div></div>
+  <div class="sec"><h3>${t('settings.map')}</h3><label class="switch"><span>${t('settings.lockNorth')}<small>${t('settings.lockNorthHint')}</small></span><input type="checkbox" id="lockn" ${prefs.lockNorth ? 'checked' : ''}><i></i></label></div>
   ${isApp ? `
   <div class="sec"><h3>${t('settings.profile')}</h3><div class="row2"><input class="search" id="un" maxlength="24" placeholder="${t('settings.username')}" value="${esc(s.username)}"><button class="btn primary" id="unsave">${t('settings.save')}</button></div><p class="note">${t('settings.usernameHint')}</p></div>
   <div class="sec"><h3>${t('settings.mine')}</h3>${s.mine.length ? s.mine.map((m) => `<button class="card" data-id="${m.id}"><div class="ic">${icon('mine', 22)}</div><div><b>${esc(m.name)}</b><span>${t('cat.' + m.category)}</span></div></button>`).join('') : `<p class="note">${t('settings.mineEmpty')}</p>`}<button class="btn primary" id="addmine" style="width:100%;margin-top:8px">${t('settings.mineAdd')}</button></div>
   <div class="sec"><h3>${t('settings.data')}</h3><div class="row2"><button class="btn" id="exp" style="flex:1">${t('settings.export')}</button><button class="btn" id="imp" style="flex:1">${t('settings.import')}</button></div><input type="file" id="impf" accept="application/json" hidden></div>` : `<p class="note" style="margin-bottom:18px">${t('settings.webNote')}</p>`}
-  <div class="sec"><h3>${t('settings.faq')}</h3>${(L.faq as any[]).map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}</div>
+  <div class="sec"><h3>${t('settings.faq')}</h3>${(L.faq as any[]).map((g) => `<details class="group"><summary>${g.section}</summary>${g.items.map((f: any) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join('')}</details>`).join('')}</div>
   <div class="sec"><h3>${t('settings.contact')}</h3><button class="btn" id="contact" style="width:100%">${t('suggest.contactTitle')}</button></div>
   <div class="sec"><h3>${t('settings.legal')}</h3>${(L.legal.items as any[]).map((f) => `<details><summary>${f.t}</summary><p>${f.d}</p></details>`).join('')}</div>
   <p class="hud-text" style="text-align:center">Keluyuran · v0.1 pratinjau · ${t('app.tagline')}</p></div>`;
   $('#contact', v).onclick = () => mailFlow('contact');
+  v.querySelectorAll<HTMLElement>('.seg button').forEach((b) => (b.onclick = () => b.dataset.l !== prefs.lang && setLang(b.dataset.l as 'id' | 'en')));
+  $<HTMLInputElement>('#lockn', v).onchange = (e) => { const on = (e.target as HTMLInputElement).checked; setLockNorth(on); mapApi.setLock(on); };
   if (!isApp) return;
   $('#unsave', v).onclick = () => { store.setUsername($<HTMLInputElement>('#un', v).value); tickHud(); toast(t('settings.save') + ' ✓'); };
   v.querySelectorAll('.card').forEach((c) => ((c as HTMLElement).onclick = () => { sheetOpenFromLib = false; go('peta'); setTimeout(() => openPlace((c as HTMLElement).dataset.id!), 150); }));

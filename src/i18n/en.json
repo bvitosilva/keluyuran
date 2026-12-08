@@ -1,0 +1,192 @@
+{
+  "app": {
+    "name": "Keluyuran",
+    "tagline": "Let's go!"
+  },
+  "nav": {
+    "pustaka": "Library",
+    "peta": "Map",
+    "pengaturan": "Settings"
+  },
+  "onboarding": {
+    "slides": [
+      {
+        "t": "All your favourite spots, in one place.",
+        "d": "Eat, coffee, shop, even find a repair shop in Gading Serpong & BSD."
+      },
+      {
+        "t": "Save places, see them on the map. Go now or later.",
+        "d": "Mark your favourites and add your own places. Everything stays on your phone."
+      },
+      {
+        "t": "Discover more cool places.",
+        "d": "Type a place, a menu item or a tag. Craving grilled chicken? Just search."
+      }
+    ],
+    "go": "Let's go!",
+    "small": "No sign-up, no hassle."
+  },
+  "cat": {
+    "makan-minum": "Food & Drinks",
+    "cafe": "Cafe",
+    "belanja": "Shopping",
+    "perawatan-diri": "Self Care",
+    "toko-jasa": "Shops & Services"
+  },
+  "map": {
+    "center": "Center on my location",
+    "suggest": "Suggest a Place",
+    "locDenied": "Location can't be read. Check location permission on your phone.",
+    "locOut": "You are outside the map area.",
+    "sunNow": "SUNLIGHT",
+    "close": "Close",
+    "to2d": "Switch to 2D view",
+    "to3d": "Switch to 3D view",
+    "compass": "Compass: point north up"
+  },
+  "lib": {
+    "title": "Library",
+    "search": "Search name, menu or tag…",
+    "all": "All",
+    "empty": "No matching places yet.",
+    "mine": "My Places",
+    "favs": "Favourites",
+    "count": "places"
+  },
+  "place": {
+    "open": "OPEN",
+    "closed": "CLOSED",
+    "hours": "Opening hours",
+    "price": "Price range",
+    "menu": "Menu",
+    "contact": "Contact",
+    "links": "Links",
+    "maps": "Open in Google Maps",
+    "showOnMap": "Show on Map",
+    "fav": "Favourite",
+    "unfav": "Remove favourite",
+    "sendTeam": "Send to Team",
+    "area": "Area",
+    "unit": "Block {block} No. {unit}",
+    "placeholder": "SAMPLE DATA",
+    "days": [
+      "Sun",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat"
+    ],
+    "closedDay": "Closed",
+    "allDays": "All days"
+  },
+  "settings": {
+    "title": "Settings",
+    "profile": "Local profile",
+    "username": "Nickname",
+    "usernameHint": "Optional. Only stored on this phone.",
+    "save": "Save",
+    "mine": "My Places",
+    "mineAdd": "Add a place at the map centre",
+    "mineEmpty": "No places yet. Move the map to your location, then add.",
+    "data": "Manage Data",
+    "export": "Export data",
+    "import": "Import data",
+    "imported": "Data imported.",
+    "importFail": "Invalid file.",
+    "faq": "FAQ",
+    "contact": "Contact Us",
+    "legal": "Legal",
+    "about": "About",
+    "webNote": "The web version is read-only. Profile, favourites and My Places are in the Android app.",
+    "map": "Map",
+    "lockNorth": "Lock north up",
+    "lockNorthHint": "The map won't rotate when you twist it with two fingers.",
+    "language": "Language",
+    "faqTitle": "FAQ"
+  },
+  "faq": [
+    {
+      "section": "About Keluyuran",
+      "items": [
+        {
+          "q": "What is Keluyuran?",
+          "a": "A library of places in Gading Serpong and BSD: food, coffee, shopping, self care, and shops & services. No ads, no tracking."
+        },
+        {
+          "q": "Who makes it?",
+          "a": "A free community project. Places are curated and verified by the team."
+        }
+      ]
+    },
+    {
+      "section": "Data & Privacy",
+      "items": [
+        {
+          "q": "Do I need to sign up?",
+          "a": "No. No account. In the Android app you can make a local profile that lives only on your phone."
+        },
+        {
+          "q": "Where does the place data come from?",
+          "a": "Curated and verified by the team. We don't copy ratings or reviews from elsewhere. The base map is from OpenStreetMap."
+        },
+        {
+          "q": "Is my location tracked?",
+          "a": "No. Your location is only read on your device after you tap the location button, and is never sent anywhere."
+        }
+      ]
+    },
+    {
+      "section": "Places & Suggestions",
+      "items": [
+        {
+          "q": "My favourite place isn't here.",
+          "a": "Tap 'Suggest a Place' on the map. The team checks it before adding."
+        },
+        {
+          "q": "Wrong opening hours or info?",
+          "a": "Contact us from Settings. We'll re-check and update."
+        }
+      ]
+    }
+  ],
+  "legal": {
+    "items": [
+      {
+        "t": "Legal Notice",
+        "d": "SAMPLE TEXT. The official text will be added before public launch."
+      },
+      {
+        "t": "Terms & Conditions",
+        "d": "SAMPLE TEXT. The official text will be added before public launch."
+      },
+      {
+        "t": "Privacy Policy",
+        "d": "SAMPLE TEXT. This app does not track its users. Location is only read on your device after you tap the location button. Official text to follow."
+      }
+    ]
+  },
+  "suggest": {
+    "title": "Suggest a Place",
+    "sendTitle": "Send to Team",
+    "contactTitle": "Contact Us",
+    "name": "Place name",
+    "cat": "Category",
+    "addr": "Address / landmark",
+    "notes": "Notes",
+    "anon": "Your name (optional, anonymous is fine)",
+    "check": "Quick human check: what is {a} + {b}?",
+    "checkBad": "That's not right yet. Try again.",
+    "next": "Continue",
+    "openMail": "Open email app",
+    "copy": "Copy email address",
+    "copied": "Copied.",
+    "revealed": "Check passed. Team email address:",
+    "hint": "Nothing is sent automatically. You press send in your own email app.",
+    "cancel": "Cancel",
+    "subject": "Place suggestion: {name}",
+    "msg": "Message",
+    "subjectContact": "Hello Keluyuran"
+  }
+}
