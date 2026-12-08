@@ -1,6 +1,7 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import area from '../data/area.json';
+import districts from '../data/districts.json';
 import { Protocol } from 'pmtiles';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 maplibregl.setWorkerUrl(workerUrl);
@@ -42,8 +43,11 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     const { alt, az, now } = sunNow();
     const a = Math.max(0, Math.min(1, (alt + 6) / 18)); // 0 at night .. 1 in daylight
     night = 1 - a;
-    const polar = Math.min(88, Math.max(5, 90 - Math.max(alt, 8)));
-    map.setLight({ anchor: 'map', position: [1.5, ((az % 360) + 360) % 360, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: 0.22 + 0.2 * a } as any);
+    // Daytime: the real sun. Night: a fixed dim "moonlight" from the north-west so shapes stay readable.
+    const day = alt > 2;
+    const polar = day ? Math.min(75, Math.max(25, 90 - alt)) : 60;
+    map.setLight({ anchor: 'map', position: [1.5, day ? ((az % 360) + 360) % 360 : 315, polar], color: mix('#8fa0b8', mix('#ffd9a8', '#ffffff', Math.min(1, alt / 25)), a), intensity: day ? 0.5 : 0.35 } as any);
+    if (map.getLayer('a-water')) map.setPaintProperty('a-water', 'fill-color', mix('#cdd6da', '#2c373c', night));
     map.setPaintProperty('bg', 'background-color', mix(css('--m-day-bg'), css('--m-night-bg'), night));
     if (map.getLayer('a-road')) map.setPaintProperty('a-road', 'line-color', mix(css('--m-road-day'), css('--m-road-night'), night));
     paintBuildings();
@@ -98,6 +102,14 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     }
   }
 
+  // District names floating over the map when zoomed out (Far Cry style); they fade out when you zoom in.
+  const labels = districts.map((d) => {
+    const e = document.createElement('button'); e.className = 'district'; e.innerHTML = `<b>${d.name}</b><i></i>`;
+    e.onclick = () => map.flyTo({ center: [d.lng, d.lat], zoom: 17, pitch: 55, duration: 1200 });
+    return new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([d.lng, d.lat]).addTo(map);
+  });
+  const showLabels = () => labels.forEach((m) => m.getElement().classList.toggle('hide', map.getZoom() >= 16));
+  map.on('zoom', showLabels); showLabels();
   let is3d = true;
   let userDot: maplibregl.Marker | null = null;
   const lock = (on: boolean) => {

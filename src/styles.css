@@ -128,3 +128,9 @@ summary { font-weight: 700; cursor: pointer; } details p { margin: 8px 0 0; colo
 .switch input:checked + i::after { transform: translateX(20px); }
 .switch input:focus-visible + i { outline: 2px solid var(--c-text); outline-offset: 2px; }
 details.group { padding: 0; } details.group > summary { padding: 12px; } details.group > details { margin: 0 8px 8px; background: var(--c-surface-2); }
+
+/* district names (zoomed out) */
+.district { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; transition: opacity .25s; }
+.district b { background: var(--c-label-bg); color: var(--c-label-text); font-weight: 800; font-size: 15px; letter-spacing: .28em; text-transform: uppercase; padding: 5px 10px 5px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.district i { width: 2px; height: 14px; background: var(--c-accent); }
+.district.hide { opacity: 0; pointer-events: none; }
