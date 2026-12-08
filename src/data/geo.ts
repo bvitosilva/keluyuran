@@ -43,20 +43,23 @@ const nums = (list: number[], prefix: string, w: (n: number, i: number, a: numbe
   list.map((n, i, a) => ({ id: `${prefix}-${n}`, unit: String(n), w: w(n, i, a) }));
 
 // ---- Maggiore Vibes, Blok AC: units 1-3, 5-12, 15-22 (19 units), unit 1 at the EAST end (boulevard corner). ----
-const MAG: Origin = { lng: 106.6286, lat: -6.2547 };
+// Not located yet: placed inside the owner's Maggiore span (east of Junction) as a stand-in.
+const MAG: Origin = { lng: 106.6395, lat: -6.2737 };
 const magUnits = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 19, 20, 21, 22];
 // drawn west->east, so reverse. corners (1 and 22) are 5 m wide, others 4.5 m.
 const magWE = [...magUnits].reverse();
 const magRow = row(MAG, -92, 0, 15, nums(magWE, 'maggiore-ac', (n) => (n === 1 || n === 22 ? 5 : 4.5)), 7, 14, 'poi');
 
 // ---- Aniva Junction (placeholder): two facing rows, block A (north) and B (south), 5.5 m units ----
-const ANI: Origin = { lng: 106.6262, lat: -6.2470 };
+// Stand-in rows at the middle of the owner's Aniva span (-6.2689,106.6257 to -6.2750,106.6188).
+const ANI: Origin = { lng: 106.6222, lat: -6.2719 };
 const aniA = row(ANI, -30, 14, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-a', () => 5.5), 7, 16, 'poi');
 const aniB = row(ANI, -30, -30, 16, nums([1, 2, 3, 4, 5, 6, 7, 8], 'aniva-b', () => 5.5), 7, 16, 'poi');
 
 // ---- Maggiore Junction (from the developer's site plan, 2026-12-08). Local metres, x east, y north, origin ~ south-west of Blok Q. ----
 // Coordinates of the origin are a GUESS (no map data); unit numbers, sizes and arrangement follow the brochure site plan.
-const JUN: Origin = { lng: 106.6236, lat: -6.2598 };
+// Anchor (owner, Google Maps, estimate): NW corner of unit 21, Blok O = (-6.272348, 106.633958) = local (-32, 58).
+const JUN: Origin = { lng: 106.633958 + 32 * (1 / (111320 * Math.cos((-6.272348 * Math.PI) / 180))), lat: -6.272348 - 58 * M_LAT };
 const box = (o: Origin, id: string, unit: string, x: number, y: number, w: number, d: number, hMin: number, hMax: number, kind = 'poi'): Feature<Polygon> => ({
   type: 'Feature', properties: { id, unit, height: Math.round(hMin + hash(id) * (hMax - hMin)), kind },
   geometry: { type: 'Polygon', coordinates: [rect(o, x, y, w - 0.3, d - 0.3)] },
@@ -113,7 +116,8 @@ const junRoads: Feature<LineString>[] = [
 
 // ---- Maggiore Signature West (from the developer's site plan). Local metres from the plan: x east, y north, y=0 = front edge of Blok ZB. ----
 // Origin is a GUESS (no coordinates in the brochure). Unit numbers/sizes follow the plan; the curved Blok ZA is approximated by 4 straight segments.
-const SIG: Origin = { lng: 106.6266, lat: -6.2598 };
+// Anchor (owner, Google Maps, estimate): Blok ZB unit 51 = (-6.270949, 106.632465) = local (3.15, 8).
+const SIG: Origin = { lng: 106.632465 - 3.15 * (1 / (111320 * Math.cos((-6.270949 * Math.PI) / 180))), lat: -6.270949 - 8 * M_LAT };
 const pxm = (px: number, py: number): [number, number] => [(px - 330) / 5.85, -(py - 245) / 5.85];
 function slant(prefix: string, nums: string[], px: number, py: number, deg: number, w: number, depth: number, h: [number, number]): Feature<Polygon>[] {
   // units run west-north-west from the first unit's label point; the row's front faces north-east.

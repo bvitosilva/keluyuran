@@ -1,6 +1,6 @@
 import * as SunCalc from 'suncalc';
 import { previewHour } from './platform';
-const CENTER = { lat: -6.2547, lng: 106.6286 };
+const CENTER = { lat: -6.2722, lng: 106.6335 };
 export function sunNow() {
   const now = new Date();
   if (previewHour !== null) { // ?jam=16.5 previews a time of day (Jakarta, UTC+7)
