@@ -28,7 +28,7 @@ jobs:
               if not m and q:  # no coordinates in the link: look the name up in OpenStreetMap (Nominatim, one request per link)
                   import urllib.request,time
                   name=urllib.parse.unquote_plus(q.group(1)); time.sleep(1.2)
-                  for qq in (name, name.split(',')[0]):
+                  for qq in (name, name.split(',')[0], 'Carstensz Mall Pagedangan', 'Carstensz Pagedangan', 'Jalan Jenderal Sudirman Pagedangan'):
                       r=json.load(urllib.request.urlopen(urllib.request.Request('https://nominatim.openstreetmap.org/search?format=json&limit=3&q='+urllib.parse.quote(qq),headers={'User-Agent':'keluyuran-map-check'})))
                       print('OSM',qq,json.dumps(r,ensure_ascii=False)[:700])
                       if r: out.append({'code':c,'name':name.split(',')[0],'lat':float(r[0]['lat']),'lng':float(r[0]['lon']),'osm':r[0].get('display_name')}); break
