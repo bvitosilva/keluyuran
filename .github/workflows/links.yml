@@ -15,7 +15,7 @@ jobs:
           mkdir -p tmp; : > tmp/out.tsv
           for c in ${{ inputs.links }}; do
             loc=$(curl -sL -o /dev/null -w '%{url_effective}' "https://maps.app.goo.gl/$c")
-            echo "$c	$loc" >> tmp/out.tsv
+            echo "$c	$loc" >> tmp/out.tsv; echo "LOC $c $loc"
           done
           python3 - <<'PY'
           import re,json,urllib.parse
