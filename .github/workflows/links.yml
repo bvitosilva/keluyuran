@@ -24,6 +24,16 @@ jobs:
               c,loc=line.rstrip('\n').split('\t',1)
               m=re.search(r'!3d(-?[\d.]+)!4d(-?[\d.]+)',loc) or re.search(r'/search/(-?[\d.]+),\+?(-?[\d.]+)',loc) or re.search(r'@(-?[\d.]+),(-?[\d.]+)',loc)
               n=re.search(r'/place/([^/@]+)',loc)
+              q=re.search(r'[?&]q=([^&]+)',loc)
+              if not m and q:  # no coordinates in the link: look the name up in OpenStreetMap (Nominatim, one request per link)
+                  import urllib.request,time
+                  name=urllib.parse.unquote_plus(q.group(1)); time.sleep(1.2)
+                  for qq in (name, name.split(',')[0]):
+                      r=json.load(urllib.request.urlopen(urllib.request.Request('https://nominatim.openstreetmap.org/search?format=json&limit=3&q='+urllib.parse.quote(qq),headers={'User-Agent':'keluyuran-map-check'})))
+                      print('OSM',qq,json.dumps(r,ensure_ascii=False)[:700])
+                      if r: out.append({'code':c,'name':name.split(',')[0],'lat':float(r[0]['lat']),'lng':float(r[0]['lon']),'osm':r[0].get('display_name')}); break
+                  else: out.append({'code':c,'name':name.split(',')[0],'lat':None,'lng':None})
+                  continue
               out.append({'code':c,'name':urllib.parse.unquote_plus(n.group(1)) if n else None,'lat':float(m.group(1)) if m else None,'lng':float(m.group(2)) if m else None})
           json.dump(out,open('src/data/resolved-links.json','w'),indent=1,ensure_ascii=False)
           print(json.dumps(out,indent=1,ensure_ascii=False))
