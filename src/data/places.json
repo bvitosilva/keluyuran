@@ -1,296 +1,317 @@
 [
- {
-  "id": "yj_000008",
-  "name": "Bakmi Contoh Junction",
-  "category": "makan-minum",
-  "area": "Maggiore",
-  "section": "Maggiore Junction",
-  "block": "Q",
-  "unit": "22",
-  "building": "junction-q-22",
-  "hours": {
-   "default": "10:00-21:00"
+  {
+    "id": "yj_000008",
+    "name": "Bakmi Contoh Junction",
+    "category": "makan-minum",
+    "area": "Maggiore",
+    "section": "Maggiore Junction",
+    "block": "Q",
+    "unit": "22",
+    "building": "junction-q-22",
+    "hours": {
+      "default": "10:00-21:00"
+    },
+    "price_tier": 2,
+    "menu": [],
+    "summary": "Data contoh.",
+    "contact": {},
+    "links": {},
+    "tags": [
+      "bakmi"
+    ]
   },
-  "price_tier": 2,
-  "menu": [],
-  "summary": "Data contoh.",
-  "contact": {},
-  "links": {},
-  "tags": [
-   "bakmi"
-  ]
- },
- {
-  "id": "yj_000009",
-  "name": "Kopi Contoh Junction",
-  "category": "cafe",
-  "area": "Maggiore",
-  "section": "Maggiore Junction",
-  "block": "R",
-  "unit": "9",
-  "building": "junction-r-9",
-  "hours": {
-   "default": "08:00-02:00"
+  {
+    "id": "yj_000009",
+    "name": "Kopi Contoh Junction",
+    "category": "cafe",
+    "area": "Maggiore",
+    "section": "Maggiore Junction",
+    "block": "R",
+    "unit": "9",
+    "building": "junction-r-9",
+    "hours": {
+      "default": "08:00-02:00"
+    },
+    "price_tier": 2,
+    "menu": [],
+    "summary": "Data contoh.",
+    "contact": {},
+    "links": {},
+    "tags": [
+      "kopi"
+    ]
   },
-  "price_tier": 2,
-  "menu": [],
-  "summary": "Data contoh.",
-  "contact": {},
-  "links": {},
-  "tags": [
-   "kopi"
-  ]
- },
- {
-  "id": "yj_000010",
-  "name": "Laundry Contoh Junction",
-  "category": "toko-jasa",
-  "area": "Maggiore",
-  "section": "Maggiore Junction",
-  "block": "P",
-  "unit": "12",
-  "building": "junction-p-12",
-  "hours": {
-   "default": "10:00-21:00"
+  {
+    "id": "yj_000010",
+    "name": "Laundry Contoh Junction",
+    "category": "toko-jasa",
+    "area": "Maggiore",
+    "section": "Maggiore Junction",
+    "block": "P",
+    "unit": "12",
+    "building": "junction-p-12",
+    "hours": {
+      "default": "10:00-21:00"
+    },
+    "price_tier": 2,
+    "menu": [],
+    "summary": "Data contoh.",
+    "contact": {},
+    "links": {},
+    "tags": [
+      "laundry"
+    ]
   },
-  "price_tier": 2,
-  "menu": [],
-  "summary": "Data contoh.",
-  "contact": {},
-  "links": {},
-  "tags": [
-   "laundry"
-  ]
- },
- {
-  "id": "yj_000011",
-  "name": "Butik Contoh Junction",
-  "category": "belanja",
-  "area": "Maggiore",
-  "section": "Maggiore Junction",
-  "block": "T",
-  "unit": "5",
-  "building": "junction-t-5",
-  "hours": {
-   "default": "10:00-21:00"
+  {
+    "id": "yj_000011",
+    "name": "Butik Contoh Junction",
+    "category": "belanja",
+    "area": "Maggiore",
+    "section": "Maggiore Junction",
+    "block": "T",
+    "unit": "5",
+    "building": "junction-t-5",
+    "hours": {
+      "default": "10:00-21:00"
+    },
+    "price_tier": 2,
+    "menu": [],
+    "summary": "Data contoh.",
+    "contact": {},
+    "links": {},
+    "tags": [
+      "fashion"
+    ]
   },
-  "price_tier": 2,
-  "menu": [],
-  "summary": "Data contoh.",
-  "contact": {},
-  "links": {},
-  "tags": [
-   "fashion"
-  ]
- },
- {
-  "id": "yj_000012",
-  "name": "Resto Contoh Signature",
-  "category": "makan-minum",
-  "area": "Maggiore",
-  "section": "Maggiore Signature West",
-  "block": "ZB",
-  "unit": "20",
-  "building": "signature-zb-20",
-  "hours": {
-   "default": "10:00-22:00"
+  {
+    "id": "yj_000012",
+    "name": "Resto Contoh Signature",
+    "category": "makan-minum",
+    "area": "Maggiore",
+    "section": "Maggiore Signature West",
+    "block": "ZB",
+    "unit": "20",
+    "building": "signature-zb-20",
+    "hours": {
+      "default": "10:00-22:00"
+    },
+    "price_tier": 2,
+    "menu": [],
+    "summary": "Data contoh.",
+    "contact": {},
+    "links": {},
+    "tags": [
+      "resto"
+    ]
   },
-  "price_tier": 2,
-  "menu": [],
-  "summary": "Data contoh.",
-  "contact": {},
-  "links": {},
-  "tags": [
-   "resto"
-  ]
- },
- {
-  "id": "yj_000100",
-  "name": "FamilyMart Maggiore Square",
-  "category": "belanja",
-  "area": "Maggiore",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6374313,
-  "lat": -6.2733118,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2733118,106.6374313"
+  {
+    "id": "yj_000100",
+    "name": "FamilyMart Maggiore Square",
+    "category": "belanja",
+    "area": "Maggiore",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6374313,
+    "lat": -6.2733118,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2733118,106.6374313"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000101",
-  "name": "Tous Les Jours Sorrento Junction",
-  "category": "cafe",
-  "area": "Sorrento",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6300622,
-  "lat": -6.2599336,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2599336,106.6300622"
+  {
+    "id": "yj_000101",
+    "name": "Tous Les Jours Sorrento Junction",
+    "category": "cafe",
+    "area": "Sorrento",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6300622,
+    "lat": -6.2599336,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2599336,106.6300622"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000102",
-  "name": "Ayam Goreng Djangkung Medang",
-  "category": "makan-minum",
-  "area": "Medang",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "way/646165793",
-  "lng": 106.6095305,
-  "lat": -6.2628817,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2628817,106.6095305"
+  {
+    "id": "yj_000102",
+    "name": "Ayam Goreng Djangkung Medang",
+    "category": "makan-minum",
+    "area": "Medang",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "way/646165793",
+    "lng": 106.6095305,
+    "lat": -6.2628817,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2628817,106.6095305"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000103",
-  "name": "Makan Lo-Deh Aniva Junction",
-  "category": "makan-minum",
-  "area": "Aniva",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.619669,
-  "lat": -6.2738849,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2738849,106.619669"
+  {
+    "id": "yj_000103",
+    "name": "Makan Lo-Deh Aniva Junction",
+    "category": "makan-minum",
+    "area": "Aniva",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.619669,
+    "lat": -6.2738849,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2738849,106.619669"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000104",
-  "name": "Aromasop Seafood Gading Serpong",
-  "category": "makan-minum",
-  "area": "Aniva",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6191459,
-  "lat": -6.2730925,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2730925,106.6191459"
+  {
+    "id": "yj_000104",
+    "name": "Aromasop Seafood Gading Serpong",
+    "category": "makan-minum",
+    "area": "Aniva",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6191459,
+    "lat": -6.2730925,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2730925,106.6191459"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000105",
-  "name": "HAKA Dimsum Shop Gading Serpong",
-  "category": "makan-minum",
-  "area": "Maggiore",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6376963,
-  "lat": -6.2732774,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2732774,106.6376963"
+  {
+    "id": "yj_000105",
+    "name": "HAKA Dimsum Shop Gading Serpong",
+    "category": "makan-minum",
+    "area": "Maggiore",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6376963,
+    "lat": -6.2732774,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2732774,106.6376963"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000106",
-  "name": "Fun Healthy Pijat & Refleksi",
-  "category": "perawatan-diri",
-  "area": "Gading Serpong",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6369938,
-  "lat": -6.2454077,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2454077,106.6369938"
+  {
+    "id": "yj_000106",
+    "name": "Fun Healthy Pijat & Refleksi",
+    "category": "perawatan-diri",
+    "area": "Gading Serpong",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6369938,
+    "lat": -6.2454077,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2454077,106.6369938"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000107",
-  "name": "D'MOZE Salon Diamond",
-  "category": "perawatan-diri",
-  "area": "Gading Serpong",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.6330343,
-  "lat": -6.2440032,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2440032,106.6330343"
+  {
+    "id": "yj_000107",
+    "name": "D'MOZE Salon Diamond",
+    "category": "perawatan-diri",
+    "area": "Gading Serpong",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.6330343,
+    "lat": -6.2440032,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2440032,106.6330343"
+    },
+    "tags": []
   },
-  "tags": []
- },
- {
-  "id": "yj_000108",
-  "name": "Hi! Kebab Pagedangan",
-  "category": "makan-minum",
-  "area": "Pagedangan",
-  "section": "",
-  "block": "",
-  "unit": "",
-  "building": "",
-  "lng": 106.632105,
-  "lat": -6.2928467,
-  "hours": {},
-  "price_tier": 0,
-  "menu": [],
-  "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
-  "contact": {},
-  "links": {
-   "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2928467,106.632105"
+  {
+    "id": "yj_000108",
+    "name": "Hi! Kebab Pagedangan",
+    "category": "makan-minum",
+    "area": "Pagedangan",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.632105,
+    "lat": -6.2928467,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Lokasi dari tautan Google Maps; jam buka, menu, dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://www.google.com/maps/search/?api=1&query=-6.2928467,106.632105"
+    },
+    "tags": []
   },
-  "tags": []
- }
+  {
+    "id": "yj_000109",
+    "name": "Carstensz Residence & Mall",
+    "category": "belanja",
+    "area": "Gading Serpong",
+    "section": "",
+    "block": "",
+    "unit": "",
+    "building": "",
+    "lng": 106.63036,
+    "lat": -6.2699,
+    "hours": {},
+    "price_tier": 0,
+    "menu": [],
+    "summary": "Tempat favorit dari pemilik. Alamat: Jl. Jenderal Sudirman No.1, Cihuni, Pagedangan. Lokasi dicocokkan dengan peta terbuka (OpenStreetMap: Carstenz Mall); jam buka dan detail lain belum diisi.",
+    "contact": {},
+    "links": {
+      "google_maps": "https://maps.app.goo.gl/H3CW3NPbhoaTGwoJ6"
+    },
+    "tags": []
+  }
 ]
