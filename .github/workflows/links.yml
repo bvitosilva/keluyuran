@@ -14,7 +14,7 @@ jobs:
         run: |
           mkdir -p tmp; : > tmp/out.tsv
           for c in ${{ inputs.links }}; do
-            loc=$(curl -s -o /dev/null -w '%{redirect_url}' "https://maps.app.goo.gl/$c")
+            loc=$(curl -sL -o /dev/null -w '%{url_effective}' "https://maps.app.goo.gl/$c")
             echo "$c	$loc" >> tmp/out.tsv
           done
           python3 - <<'PY'

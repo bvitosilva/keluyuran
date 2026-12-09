@@ -106,7 +106,8 @@ export function createMap(el: HTMLElement, onPick: (id: string) => void) {
     e.onclick = () => map.flyTo({ center: [d.lng, d.lat], zoom: 17, pitch: 55, duration: 1200 });
     return new maplibregl.Marker({ element: e, anchor: 'bottom' }).setLngLat([d.lng, d.lat]).addTo(map);
   });
-  const showLabels = () => labels.forEach((m) => m.getElement().classList.toggle('hide', map.getZoom() >= 16));
+  // Fade smoothly with zoom (fully visible below 14.8, gone at 15.8) so boxes never pop or sit over the places.
+  const showLabels = () => { const o = Math.max(0, Math.min(1, 15.8 - map.getZoom())); labels.forEach((m) => { const e = m.getElement(); e.style.opacity = String(o); e.style.pointerEvents = o < 0.3 ? 'none' : ''; }); };
   map.on('zoom', showLabels); showLabels();
   let is3d = true;
   let userDot: maplibregl.Marker | null = null;

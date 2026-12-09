@@ -58,7 +58,7 @@ nav svg { display: block; margin: 0 auto 2px; }
 .hud .br-btns { position: absolute; right: 18px; bottom: 18px; }
 .sq { width: var(--btn-h); height: var(--btn-h); display: grid; place-items: center; padding: 0; background: var(--c-label-bg); color: #fff; border: 0; border-radius: var(--radius-btn); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: 90px; background: var(--c-label-bg); color: #fff; padding: 8px 12px; font-size: 13px; z-index: 5; max-width: 80%; text-align: center; z-index: 70; }
-.pin { width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--c-label-bg); background: var(--c-surface); color: var(--c-label-bg); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
+.pin { z-index: 3; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--c-label-bg); background: var(--c-surface); color: var(--c-label-bg); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); padding: 0; box-shadow: 0 2px 4px rgba(0,0,0,.35); }
 .pin svg { transform: rotate(45deg); }
 .pin-mine { background: var(--c-label-bg); color: #fff; }
 .diamond { color: var(--c-accent); pointer-events: none; filter: drop-shadow(0 0 3px rgba(255,255,255,.7)); }
@@ -128,7 +128,6 @@ summary { font-weight: 700; cursor: pointer; } details p { margin: 8px 0 0; colo
 details.group { padding: 0; } details.group > summary { padding: 12px; } details.group > details { margin: 0 8px 8px; background: var(--c-surface-2); }
 
 /* district names (zoomed out) */
-.district { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; transition: opacity .25s; }
+.district { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; z-index: 1; }
 .district b { background: color-mix(in srgb, var(--c-label-bg) var(--label-bg-alpha), transparent); color: var(--c-label-text); font-weight: 800; font-size: 15px; letter-spacing: .28em; text-transform: uppercase; padding: 5px 10px 5px 14px; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
 .district i { width: 2px; height: 14px; background: var(--c-accent); }
-.district.hide { opacity: 0; pointer-events: none; }
